@@ -135,22 +135,27 @@ year. With the full panel you would run:</p>
 this example we add them before writing the CSV.</p>
 <div class="sourceCode" id="cb5"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">soi</span> <span class="op">&lt;-</span> <span class="va">npo_panel_sample</span></span>
-<span><span class="va">soi</span><span class="op">$</span><span class="va">SOURCE</span>  <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/ifelse.html" class="external-link">ifelse</a></span><span class="op">(</span> <span class="fu"><a href="https://rdrr.io/r/base/NA.html" class="external-link">is.na</a></span><span class="op">(</span> <span class="va">soi</span><span class="op">$</span><span class="va">TOTREV</span> <span class="op">)</span>, <span class="st">""</span>, <span class="fu"><a href="https://rdrr.io/r/base/paste.html" class="external-link">paste0</a></span><span class="op">(</span> <span class="st">"SOI_"</span>, <span class="va">soi</span><span class="op">$</span><span class="va">TAXYEAR</span> <span class="op">+</span> <span class="fl">1</span>, <span class="st">"_PC"</span> <span class="op">)</span> <span class="op">)</span></span>
-<span><span class="va">soi</span><span class="op">$</span><span class="va">EFILE_X</span> <span class="op">&lt;-</span> <span class="st">"EFILE"</span></span>
-<span><span class="va">soi</span><span class="op">$</span><span class="va">revocation_date</span> <span class="op">&lt;-</span> <span class="st">""</span></span>
+<span></span>
+<span><span class="co"># the columns the full panel has and the sample lacks</span></span>
+<span><span class="va">src</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/paste.html" class="external-link">paste0</a></span><span class="op">(</span> <span class="st">"SOI_"</span>, <span class="va">soi</span><span class="op">$</span><span class="va">TAXYEAR</span> <span class="op">+</span> <span class="fl">1</span>, <span class="st">"_PC"</span> <span class="op">)</span></span>
+<span></span>
+<span><span class="va">soi</span><span class="op">$</span><span class="va">SOURCE</span>                       <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/ifelse.html" class="external-link">ifelse</a></span><span class="op">(</span> <span class="fu"><a href="https://rdrr.io/r/base/NA.html" class="external-link">is.na</a></span><span class="op">(</span> <span class="va">soi</span><span class="op">$</span><span class="va">TOTREV</span> <span class="op">)</span>, <span class="st">""</span>, <span class="va">src</span> <span class="op">)</span></span>
+<span><span class="va">soi</span><span class="op">$</span><span class="va">EFILE_X</span>                      <span class="op">&lt;-</span> <span class="st">"EFILE"</span></span>
+<span><span class="va">soi</span><span class="op">$</span><span class="va">revocation_date</span>              <span class="op">&lt;-</span> <span class="st">""</span></span>
 <span><span class="va">soi</span><span class="op">$</span><span class="va">exemption_reinstatement_date</span> <span class="op">&lt;-</span> <span class="st">""</span></span>
-<span><span class="va">soi</span><span class="op">$</span><span class="va">TOTLIA</span>  <span class="op">&lt;-</span> <span class="cn">NA</span></span>
-<span><span class="va">soi</span><span class="op">$</span><span class="va">REVINVE</span> <span class="op">&lt;-</span> <span class="cn">NA</span></span>
-<span><span class="va">soi</span><span class="op">$</span><span class="va">FISYEAR</span> <span class="op">&lt;-</span> <span class="va">soi</span><span class="op">$</span><span class="va">TAXYEAR</span></span>
-<span><span class="va">soi</span><span class="op">$</span><span class="va">FISMO</span>   <span class="op">&lt;-</span> <span class="fl">12</span></span>
+<span><span class="va">soi</span><span class="op">$</span><span class="va">TOTLIA</span>                       <span class="op">&lt;-</span> <span class="cn">NA</span></span>
+<span><span class="va">soi</span><span class="op">$</span><span class="va">REVINVE</span>                      <span class="op">&lt;-</span> <span class="cn">NA</span></span>
+<span><span class="va">soi</span><span class="op">$</span><span class="va">FISYEAR</span>                      <span class="op">&lt;-</span> <span class="va">soi</span><span class="op">$</span><span class="va">TAXYEAR</span></span>
+<span><span class="va">soi</span><span class="op">$</span><span class="va">FISMO</span>                        <span class="op">&lt;-</span> <span class="fl">12</span></span>
 <span></span>
 <span><span class="va">csv</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/file.path.html" class="external-link">file.path</a></span><span class="op">(</span> <span class="fu"><a href="https://rdrr.io/r/base/tempfile.html" class="external-link">tempdir</a></span><span class="op">(</span><span class="op">)</span>, <span class="st">"soi-panel-vermont.csv"</span> <span class="op">)</span></span>
 <span><span class="fu">data.table</span><span class="fu">::</span><span class="fu"><a href="https://rdrr.io/pkg/data.table/man/fwrite.html" class="external-link">fwrite</a></span><span class="op">(</span> <span class="va">soi</span>, <span class="va">csv</span> <span class="op">)</span></span>
 <span></span>
+<span><span class="co"># one Parquet file per tax year in the archive folder</span></span>
 <span><span class="fu"><a href="../reference/npc_build_archive.html">npc_build_archive</a></span><span class="op">(</span> <span class="va">csv</span>, overwrite <span class="op">=</span> <span class="cn">TRUE</span> <span class="op">)</span></span>
 <span><span class="co">#&gt; Reading soi-panel-vermont.csv ...</span></span>
 <span><span class="co">#&gt; Standardizing 9,165 rows ...</span></span>
-<span><span class="co">#&gt; Writing Parquet dataset to C:\Users\jlecy\AppData\Local\Temp\Rtmpu4bcuV/npcompete-archive/filers ...</span></span>
+<span><span class="co">#&gt; Writing Parquet dataset to C:\Users\jlecy\AppData\Local\Temp\RtmpKgqvXG/npcompete-archive/filers ...</span></span>
 <span><span class="co">#&gt; Done: 9,133 rows, years 2015-2019.</span></span></code></pre></div>
 <p>The archive records what it holds. <code><a href="../reference/npc_archive_info.html">npc_archive_info()</a></code>
 returns the build manifest and the rows per tax year, with a flag for
@@ -160,13 +165,47 @@ is always partial, because many organizations have not yet filed.
 not to.</p>
 <div class="sourceCode" id="cb6"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">info</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/npc_archive_info.html">npc_archive_info</a></span><span class="op">(</span><span class="op">)</span></span>
-<span><span class="va">info</span><span class="op">$</span><span class="va">year_counts</span></span>
-<span><span class="co">#&gt;   YEAR    N SHARE_OF_MEDIAN INCOMPLETE</span></span>
-<span><span class="co">#&gt; 1 2015 1801           0.987      FALSE</span></span>
-<span><span class="co">#&gt; 2 2016 1812           0.993      FALSE</span></span>
-<span><span class="co">#&gt; 3 2017 1825           1.000      FALSE</span></span>
-<span><span class="co">#&gt; 4 2018 1847           1.012      FALSE</span></span>
-<span><span class="co">#&gt; 5 2019 1848           1.013      FALSE</span></span></code></pre></div>
+<span><span class="va">info</span><span class="op">$</span><span class="va">year_counts</span> <span class="op">|&gt;</span> <span class="fu">knitr</span><span class="fu">::</span><span class="fu"><a href="https://rdrr.io/pkg/knitr/man/kable.html" class="external-link">kable</a></span><span class="op">(</span><span class="op">)</span></span></code></pre></div>
+<table class="table">
+<thead><tr class="header">
+<th align="right">YEAR</th>
+<th align="right">N</th>
+<th align="right">SHARE_OF_MEDIAN</th>
+<th align="left">INCOMPLETE</th>
+</tr></thead>
+<tbody>
+<tr class="odd">
+<td align="right">2015</td>
+<td align="right">1801</td>
+<td align="right">0.987</td>
+<td align="left">FALSE</td>
+</tr>
+<tr class="even">
+<td align="right">2016</td>
+<td align="right">1812</td>
+<td align="right">0.993</td>
+<td align="left">FALSE</td>
+</tr>
+<tr class="odd">
+<td align="right">2017</td>
+<td align="right">1825</td>
+<td align="right">1.000</td>
+<td align="left">FALSE</td>
+</tr>
+<tr class="even">
+<td align="right">2018</td>
+<td align="right">1847</td>
+<td align="right">1.012</td>
+<td align="left">FALSE</td>
+</tr>
+<tr class="odd">
+<td align="right">2019</td>
+<td align="right">1848</td>
+<td align="right">1.013</td>
+<td align="left">FALSE</td>
+</tr>
+</tbody>
+</table>
 <p>Each organization appears once per tax year. Where the source panel
 repeats an organization within a year (a short-period return after a
 change of accounting period, or the same return in two extracts),
@@ -184,15 +223,85 @@ delineation), so every year uses the same metro boundaries.</p>
 <code class="sourceCode R"><span><span class="va">orgs</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/npc_get_orgs.html">npc_get_orgs</a></span><span class="op">(</span> <span class="fl">2018</span><span class="op">:</span><span class="fl">2019</span> <span class="op">)</span></span>
 <span><span class="fu"><a href="https://rdrr.io/r/base/dim.html" class="external-link">dim</a></span><span class="op">(</span> <span class="va">orgs</span> <span class="op">)</span></span>
 <span><span class="co">#&gt; [1] 3695   26</span></span>
-<span><span class="fu"><a href="https://rdrr.io/r/utils/head.html" class="external-link">head</a></span><span class="op">(</span> <span class="va">orgs</span><span class="op">[</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span> <span class="st">"EIN2"</span>, <span class="st">"YEAR"</span>, <span class="st">"COUNTY_FIPS"</span>, <span class="st">"CBSA_FIPS"</span>, <span class="st">"NTEEV2"</span>,</span>
-<span>               <span class="st">"FILER_TYPE"</span>, <span class="st">"TOTREV"</span> <span class="op">)</span> <span class="op">]</span> <span class="op">)</span></span>
-<span><span class="co">#&gt;             EIN2 YEAR COUNTY_FIPS CBSA_FIPS     NTEEV2 FILER_TYPE  TOTREV</span></span>
-<span><span class="co">#&gt; 1 EIN-01-0180687 2018       50027     30150 PSB-S30-RG        990   99714</span></span>
-<span><span class="co">#&gt; 2 EIN-01-0180687 2019       50027     30150 PSB-S30-RG        990  920705</span></span>
-<span><span class="co">#&gt; 3 EIN-01-0471151 2018       50023     12740 ENV-C40-RG        990 7980411</span></span>
-<span><span class="co">#&gt; 4 EIN-01-0471151 2019       50023     12740 ENV-C40-RG        990 7861211</span></span>
-<span><span class="co">#&gt; 5 EIN-01-0477533 2018       50023     12740 HEL-G32-RG        990  154658</span></span>
-<span><span class="co">#&gt; 6 EIN-01-0477533 2019       50023     12740 HEL-G32-RG        990  160157</span></span></code></pre></div>
+<span></span>
+<span><span class="va">vars</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span> <span class="st">"EIN2"</span>, <span class="st">"YEAR"</span>, <span class="st">"COUNTY_FIPS"</span>, <span class="st">"CBSA_FIPS"</span>, <span class="st">"NTEEV2"</span>, <span class="st">"FILER_TYPE"</span>, <span class="st">"TOTREV"</span> <span class="op">)</span></span>
+<span><span class="fu"><a href="https://rdrr.io/r/utils/head.html" class="external-link">head</a></span><span class="op">(</span> <span class="va">orgs</span><span class="op">[</span> <span class="va">vars</span> <span class="op">]</span> <span class="op">)</span> <span class="op">|&gt;</span> <span class="fu">knitr</span><span class="fu">::</span><span class="fu"><a href="https://rdrr.io/pkg/knitr/man/kable.html" class="external-link">kable</a></span><span class="op">(</span><span class="op">)</span></span></code></pre></div>
+<table class="table">
+<colgroup>
+<col width="20%">
+<col width="6%">
+<col width="16%">
+<col width="13%">
+<col width="15%">
+<col width="15%">
+<col width="11%">
+</colgroup>
+<thead><tr class="header">
+<th align="left">EIN2</th>
+<th align="right">YEAR</th>
+<th align="left">COUNTY_FIPS</th>
+<th align="left">CBSA_FIPS</th>
+<th align="left">NTEEV2</th>
+<th align="left">FILER_TYPE</th>
+<th align="right">TOTREV</th>
+</tr></thead>
+<tbody>
+<tr class="odd">
+<td align="left">EIN-01-0180687</td>
+<td align="right">2018</td>
+<td align="left">50027</td>
+<td align="left">30150</td>
+<td align="left">PSB-S30-RG</td>
+<td align="left">990</td>
+<td align="right">99714</td>
+</tr>
+<tr class="even">
+<td align="left">EIN-01-0180687</td>
+<td align="right">2019</td>
+<td align="left">50027</td>
+<td align="left">30150</td>
+<td align="left">PSB-S30-RG</td>
+<td align="left">990</td>
+<td align="right">920705</td>
+</tr>
+<tr class="odd">
+<td align="left">EIN-01-0471151</td>
+<td align="right">2018</td>
+<td align="left">50023</td>
+<td align="left">12740</td>
+<td align="left">ENV-C40-RG</td>
+<td align="left">990</td>
+<td align="right">7980411</td>
+</tr>
+<tr class="even">
+<td align="left">EIN-01-0471151</td>
+<td align="right">2019</td>
+<td align="left">50023</td>
+<td align="left">12740</td>
+<td align="left">ENV-C40-RG</td>
+<td align="left">990</td>
+<td align="right">7861211</td>
+</tr>
+<tr class="odd">
+<td align="left">EIN-01-0477533</td>
+<td align="right">2018</td>
+<td align="left">50023</td>
+<td align="left">12740</td>
+<td align="left">HEL-G32-RG</td>
+<td align="left">990</td>
+<td align="right">154658</td>
+</tr>
+<tr class="even">
+<td align="left">EIN-01-0477533</td>
+<td align="right">2019</td>
+<td align="left">50023</td>
+<td align="left">12740</td>
+<td align="left">HEL-G32-RG</td>
+<td align="left">990</td>
+<td align="right">160157</td>
+</tr>
+</tbody>
+</table>
 <p>Rows marked <code>IMPUTED</code> fill a gap year between two filings:
 the organization existed but did not file that year. They count toward
 organization counts but carry no financial data. Drop them with
@@ -208,78 +317,378 @@ subsector (NTEE major group) and year. It also reports
 <code>SUB = "ALL"</code> and <code>GEO = "ALL"</code> rollups.
 <code><a href="../reference/npc_metrics.html">npc_metrics()</a></code> lists every metric.</p>
 <div class="sourceCode" id="cb8"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="fu"><a href="../reference/npc_metrics.html">npc_metrics</a></span><span class="op">(</span><span class="op">)</span><span class="op">[</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span> <span class="st">"id"</span>, <span class="st">"family"</span>, <span class="st">"by_resource"</span> <span class="op">)</span> <span class="op">]</span></span>
-<span><span class="co">#&gt;                        id      family by_resource</span></span>
-<span><span class="co">#&gt; 1        DENSITY_PER_100K       count       FALSE</span></span>
-<span><span class="co">#&gt; 2          DENSITY_PCTL_N       scale       FALSE</span></span>
-<span><span class="co">#&gt; 3              MEDIAN_AGE         age       FALSE</span></span>
-<span><span class="co">#&gt; 4        GRASSROOTS_SHARE  grassroots       FALSE</span></span>
-<span><span class="co">#&gt; 5  SMALL_DENSITY_PER_100K        size        TRUE</span></span>
-<span><span class="co">#&gt; 6  LARGE_DENSITY_PER_100K        size        TRUE</span></span>
-<span><span class="co">#&gt; 7             SMALL_SHARE        size        TRUE</span></span>
-<span><span class="co">#&gt; 8             LARGE_SHARE        size        TRUE</span></span>
-<span><span class="co">#&gt; 9          DENSITY_PCTL_R       scale        TRUE</span></span>
-<span><span class="co">#&gt; 10                    HHI         hhi        TRUE</span></span>
-<span><span class="co">#&gt; 11                   NHHI         hhi        TRUE</span></span>
-<span><span class="co">#&gt; 12                    CR1          cr        TRUE</span></span>
-<span><span class="co">#&gt; 13                    CR2          cr        TRUE</span></span>
-<span><span class="co">#&gt; 14                    CR3          cr        TRUE</span></span>
-<span><span class="co">#&gt; 15                    CR4          cr        TRUE</span></span>
-<span><span class="co">#&gt; 16                    CR5          cr        TRUE</span></span>
-<span><span class="co">#&gt; 17                    CR6          cr        TRUE</span></span>
-<span><span class="co">#&gt; 18                    CR7          cr        TRUE</span></span>
-<span><span class="co">#&gt; 19                    CR8          cr        TRUE</span></span>
-<span><span class="co">#&gt; 20                  KWOKA       kwoka        TRUE</span></span>
-<span><span class="co">#&gt; 21                   GINI        gini        TRUE</span></span>
-<span><span class="co">#&gt; 22       COMMERCIAL_SHARE  commercial       FALSE</span></span>
-<span><span class="co">#&gt; 23  PROGRAM_REVENUE_SHARE  commercial       FALSE</span></span>
-<span><span class="co">#&gt; 24       FUNDRAISER_SHARE fundraising       FALSE</span></span>
-<span><span class="co">#&gt; 25      FUNDRAISING_RATIO fundraising       FALSE</span></span>
-<span><span class="co">#&gt; 26             ENTRY_RATE    dynamics       FALSE</span></span>
-<span><span class="co">#&gt; 27              EXIT_RATE    dynamics       FALSE</span></span>
-<span><span class="co">#&gt; 28             NET_GROWTH    dynamics       FALSE</span></span>
-<span><span class="co">#&gt; 29             CHURN_RATE    dynamics       FALSE</span></span>
-<span><span class="co">#&gt; 30        GRADUATION_RATE    dynamics       FALSE</span></span>
-<span><span class="co">#&gt; 31         DOWNGRADE_RATE    dynamics       FALSE</span></span></code></pre></div>
+<code class="sourceCode R"><span><span class="fu"><a href="../reference/npc_metrics.html">npc_metrics</a></span><span class="op">(</span><span class="op">)</span><span class="op">[</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span> <span class="st">"id"</span>, <span class="st">"family"</span>, <span class="st">"by_resource"</span> <span class="op">)</span> <span class="op">]</span> <span class="op">|&gt;</span> <span class="fu">knitr</span><span class="fu">::</span><span class="fu"><a href="https://rdrr.io/pkg/knitr/man/kable.html" class="external-link">kable</a></span><span class="op">(</span><span class="op">)</span></span></code></pre></div>
+<table class="table">
+<thead><tr class="header">
+<th align="left">id</th>
+<th align="left">family</th>
+<th align="left">by_resource</th>
+</tr></thead>
+<tbody>
+<tr class="odd">
+<td align="left">DENSITY_PER_100K</td>
+<td align="left">count</td>
+<td align="left">FALSE</td>
+</tr>
+<tr class="even">
+<td align="left">DENSITY_PCTL_N</td>
+<td align="left">scale</td>
+<td align="left">FALSE</td>
+</tr>
+<tr class="odd">
+<td align="left">MEDIAN_AGE</td>
+<td align="left">age</td>
+<td align="left">FALSE</td>
+</tr>
+<tr class="even">
+<td align="left">GRASSROOTS_SHARE</td>
+<td align="left">grassroots</td>
+<td align="left">FALSE</td>
+</tr>
+<tr class="odd">
+<td align="left">SMALL_DENSITY_PER_100K</td>
+<td align="left">size</td>
+<td align="left">TRUE</td>
+</tr>
+<tr class="even">
+<td align="left">LARGE_DENSITY_PER_100K</td>
+<td align="left">size</td>
+<td align="left">TRUE</td>
+</tr>
+<tr class="odd">
+<td align="left">SMALL_SHARE</td>
+<td align="left">size</td>
+<td align="left">TRUE</td>
+</tr>
+<tr class="even">
+<td align="left">LARGE_SHARE</td>
+<td align="left">size</td>
+<td align="left">TRUE</td>
+</tr>
+<tr class="odd">
+<td align="left">DENSITY_PCTL_R</td>
+<td align="left">scale</td>
+<td align="left">TRUE</td>
+</tr>
+<tr class="even">
+<td align="left">HHI</td>
+<td align="left">hhi</td>
+<td align="left">TRUE</td>
+</tr>
+<tr class="odd">
+<td align="left">NHHI</td>
+<td align="left">hhi</td>
+<td align="left">TRUE</td>
+</tr>
+<tr class="even">
+<td align="left">CR1</td>
+<td align="left">cr</td>
+<td align="left">TRUE</td>
+</tr>
+<tr class="odd">
+<td align="left">CR2</td>
+<td align="left">cr</td>
+<td align="left">TRUE</td>
+</tr>
+<tr class="even">
+<td align="left">CR3</td>
+<td align="left">cr</td>
+<td align="left">TRUE</td>
+</tr>
+<tr class="odd">
+<td align="left">CR4</td>
+<td align="left">cr</td>
+<td align="left">TRUE</td>
+</tr>
+<tr class="even">
+<td align="left">CR5</td>
+<td align="left">cr</td>
+<td align="left">TRUE</td>
+</tr>
+<tr class="odd">
+<td align="left">CR6</td>
+<td align="left">cr</td>
+<td align="left">TRUE</td>
+</tr>
+<tr class="even">
+<td align="left">CR7</td>
+<td align="left">cr</td>
+<td align="left">TRUE</td>
+</tr>
+<tr class="odd">
+<td align="left">CR8</td>
+<td align="left">cr</td>
+<td align="left">TRUE</td>
+</tr>
+<tr class="even">
+<td align="left">KWOKA</td>
+<td align="left">kwoka</td>
+<td align="left">TRUE</td>
+</tr>
+<tr class="odd">
+<td align="left">GINI</td>
+<td align="left">gini</td>
+<td align="left">TRUE</td>
+</tr>
+<tr class="even">
+<td align="left">COMMERCIAL_SHARE</td>
+<td align="left">commercial</td>
+<td align="left">FALSE</td>
+</tr>
+<tr class="odd">
+<td align="left">PROGRAM_REVENUE_SHARE</td>
+<td align="left">commercial</td>
+<td align="left">FALSE</td>
+</tr>
+<tr class="even">
+<td align="left">FUNDRAISER_SHARE</td>
+<td align="left">fundraising</td>
+<td align="left">FALSE</td>
+</tr>
+<tr class="odd">
+<td align="left">FUNDRAISING_RATIO</td>
+<td align="left">fundraising</td>
+<td align="left">FALSE</td>
+</tr>
+<tr class="even">
+<td align="left">ENTRY_RATE</td>
+<td align="left">dynamics</td>
+<td align="left">FALSE</td>
+</tr>
+<tr class="odd">
+<td align="left">EXIT_RATE</td>
+<td align="left">dynamics</td>
+<td align="left">FALSE</td>
+</tr>
+<tr class="even">
+<td align="left">NET_GROWTH</td>
+<td align="left">dynamics</td>
+<td align="left">FALSE</td>
+</tr>
+<tr class="odd">
+<td align="left">CHURN_RATE</td>
+<td align="left">dynamics</td>
+<td align="left">FALSE</td>
+</tr>
+<tr class="even">
+<td align="left">GRADUATION_RATE</td>
+<td align="left">dynamics</td>
+<td align="left">FALSE</td>
+</tr>
+<tr class="odd">
+<td align="left">DOWNGRADE_RATE</td>
+<td align="left">dynamics</td>
+<td align="left">FALSE</td>
+</tr>
+</tbody>
+</table>
 <p>The default output is one long table, with one row per market,
 subsector, year, resource and metric:</p>
 <div class="sourceCode" id="cb9"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="va">m</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/npc_build_metrics.html">npc_build_metrics</a></span><span class="op">(</span> <span class="fl">2016</span><span class="op">:</span><span class="fl">2019</span>, geo <span class="op">=</span> <span class="st">"county"</span>,</span>
-<span>                        resources <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span> <span class="st">"TOTREV"</span>, <span class="st">"NETASS"</span> <span class="op">)</span>,</span>
-<span>                        metrics <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span> <span class="st">"HHI"</span>, <span class="st">"CR4"</span>, <span class="st">"GINI"</span>, <span class="st">"DENSITY_PER_100K"</span>,</span>
-<span>                                     <span class="st">"DENSITY_PCTL_N"</span> <span class="op">)</span> <span class="op">)</span></span>
+<code class="sourceCode R"><span><span class="va">resources</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span> <span class="st">"TOTREV"</span>, <span class="st">"NETASS"</span> <span class="op">)</span></span>
+<span><span class="va">metrics</span>   <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span> <span class="st">"HHI"</span>, <span class="st">"CR4"</span>, <span class="st">"GINI"</span>, <span class="st">"DENSITY_PER_100K"</span>, <span class="st">"DENSITY_PCTL_N"</span> <span class="op">)</span></span>
+<span></span>
+<span><span class="va">m</span> <span class="op">&lt;-</span></span>
+<span>  <span class="fu"><a href="../reference/npc_build_metrics.html">npc_build_metrics</a></span><span class="op">(</span></span>
+<span>    <span class="fl">2016</span><span class="op">:</span><span class="fl">2019</span>,</span>
+<span>    geo       <span class="op">=</span> <span class="st">"county"</span>,</span>
+<span>    resources <span class="op">=</span> <span class="va">resources</span>,</span>
+<span>    metrics   <span class="op">=</span> <span class="va">metrics</span></span>
+<span>  <span class="op">)</span></span>
 <span><span class="co">#&gt; Reading 4 year(s) from the archive ...</span></span>
 <span><span class="co">#&gt; Building county metrics for TOTREV ...</span></span>
 <span><span class="co">#&gt; Building county metrics for NETASS ...</span></span>
-<span><span class="va">vt</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/substr.html" class="external-link">substr</a></span><span class="op">(</span> <span class="va">m</span><span class="op">$</span><span class="va">GEO</span>, <span class="fl">1</span>, <span class="fl">2</span> <span class="op">)</span> <span class="op">==</span> <span class="st">"50"</span>     <span class="co"># every US county is in the frame; show Vermont</span></span>
-<span><span class="fu"><a href="https://rdrr.io/r/utils/head.html" class="external-link">head</a></span><span class="op">(</span> <span class="va">m</span><span class="op">[</span> <span class="va">vt</span>, <span class="op">]</span> <span class="op">)</span></span>
-<span><span class="co">#&gt; <span style="color: #949494;"># A tibble: 6 × 8</span></span></span>
-<span><span class="co">#&gt;   GEO_LEVEL GEO   SUB    YEAR UNIVERSE RESOURCE METRIC                VALUE</span></span>
-<span><span class="co">#&gt;   <span style="color: #949494; font-style: italic;">&lt;chr&gt;</span>     <span style="color: #949494; font-style: italic;">&lt;chr&gt;</span> <span style="color: #949494; font-style: italic;">&lt;chr&gt;</span> <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span> <span style="color: #949494; font-style: italic;">&lt;chr&gt;</span>    <span style="color: #949494; font-style: italic;">&lt;chr&gt;</span>    <span style="color: #949494; font-style: italic;">&lt;chr&gt;</span>                 <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span></span></span>
-<span><span class="co">#&gt; <span style="color: #BCBCBC;">1</span> county    50001 ALL    <span style="text-decoration: underline;">2</span>016 filers   <span style="color: #BB0000;">NA</span>       N                      122 </span></span>
-<span><span class="co">#&gt; <span style="color: #BCBCBC;">2</span> county    50001 ALL    <span style="text-decoration: underline;">2</span>016 filers   <span style="color: #BB0000;">NA</span>       POP                  <span style="text-decoration: underline;">37</span>146.</span></span>
-<span><span class="co">#&gt; <span style="color: #BCBCBC;">3</span> county    50001 ALL    <span style="text-decoration: underline;">2</span>016 filers   TOTREV   N_RES                  118 </span></span>
-<span><span class="co">#&gt; <span style="color: #BCBCBC;">4</span> county    50001 ALL    <span style="text-decoration: underline;">2</span>016 filers   TOTREV   RESOURCE_TOTAL   582<span style="text-decoration: underline;">431</span>292 </span></span>
-<span><span class="co">#&gt; <span style="color: #BCBCBC;">5</span> county    50001 ALL    <span style="text-decoration: underline;">2</span>016 filers   <span style="color: #BB0000;">NA</span>       DENSITY_PER_100K       328.</span></span>
-<span><span class="co">#&gt; <span style="color: #BCBCBC;">6</span> county    50001 ALL    <span style="text-decoration: underline;">2</span>016 filers   <span style="color: #BB0000;">NA</span>       DENSITY_PCTL_N           2</span></span></code></pre></div>
+<span></span>
+<span><span class="co"># every US county is in the frame; show Vermont (state FIPS 50)</span></span>
+<span><span class="va">vt</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/substr.html" class="external-link">substr</a></span><span class="op">(</span> <span class="va">m</span><span class="op">$</span><span class="va">GEO</span>, <span class="fl">1</span>, <span class="fl">2</span> <span class="op">)</span> <span class="op">==</span> <span class="st">"50"</span></span>
+<span><span class="fu"><a href="https://rdrr.io/r/utils/head.html" class="external-link">head</a></span><span class="op">(</span> <span class="va">m</span><span class="op">[</span> <span class="va">vt</span>, <span class="op">]</span> <span class="op">)</span> <span class="op">|&gt;</span> <span class="fu">knitr</span><span class="fu">::</span><span class="fu"><a href="https://rdrr.io/pkg/knitr/man/kable.html" class="external-link">kable</a></span><span class="op">(</span> digits <span class="op">=</span> <span class="fl">3</span> <span class="op">)</span></span></code></pre></div>
+<table class="table">
+<colgroup>
+<col width="13%">
+<col width="8%">
+<col width="5%">
+<col width="6%">
+<col width="12%">
+<col width="12%">
+<col width="23%">
+<col width="17%">
+</colgroup>
+<thead><tr class="header">
+<th align="left">GEO_LEVEL</th>
+<th align="left">GEO</th>
+<th align="left">SUB</th>
+<th align="right">YEAR</th>
+<th align="left">UNIVERSE</th>
+<th align="left">RESOURCE</th>
+<th align="left">METRIC</th>
+<th align="right">VALUE</th>
+</tr></thead>
+<tbody>
+<tr class="odd">
+<td align="left">county</td>
+<td align="left">50001</td>
+<td align="left">ALL</td>
+<td align="right">2016</td>
+<td align="left">filers</td>
+<td align="left">NA</td>
+<td align="left">N</td>
+<td align="right">1.220000e+02</td>
+</tr>
+<tr class="even">
+<td align="left">county</td>
+<td align="left">50001</td>
+<td align="left">ALL</td>
+<td align="right">2016</td>
+<td align="left">filers</td>
+<td align="left">NA</td>
+<td align="left">POP</td>
+<td align="right">3.714620e+04</td>
+</tr>
+<tr class="odd">
+<td align="left">county</td>
+<td align="left">50001</td>
+<td align="left">ALL</td>
+<td align="right">2016</td>
+<td align="left">filers</td>
+<td align="left">TOTREV</td>
+<td align="left">N_RES</td>
+<td align="right">1.180000e+02</td>
+</tr>
+<tr class="even">
+<td align="left">county</td>
+<td align="left">50001</td>
+<td align="left">ALL</td>
+<td align="right">2016</td>
+<td align="left">filers</td>
+<td align="left">TOTREV</td>
+<td align="left">RESOURCE_TOTAL</td>
+<td align="right">5.824313e+08</td>
+</tr>
+<tr class="odd">
+<td align="left">county</td>
+<td align="left">50001</td>
+<td align="left">ALL</td>
+<td align="right">2016</td>
+<td align="left">filers</td>
+<td align="left">NA</td>
+<td align="left">DENSITY_PER_100K</td>
+<td align="right">3.284320e+02</td>
+</tr>
+<tr class="even">
+<td align="left">county</td>
+<td align="left">50001</td>
+<td align="left">ALL</td>
+<td align="right">2016</td>
+<td align="left">filers</td>
+<td align="left">NA</td>
+<td align="left">DENSITY_PCTL_N</td>
+<td align="right">2.000000e+00</td>
+</tr>
+</tbody>
+</table>
 <p>Metrics that do not depend on a resource, such as density, appear
 once with <code>RESOURCE = NA</code>.</p>
 <p>Here is concentration of revenue in Chittenden County (Burlington)
 across all subsectors:</p>
 <div class="sourceCode" id="cb10"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/base/subset.html" class="external-link">subset</a></span><span class="op">(</span> <span class="va">m</span>, <span class="va">GEO</span> <span class="op">==</span> <span class="st">"50007"</span> <span class="op">&amp;</span> <span class="va">SUB</span> <span class="op">==</span> <span class="st">"ALL"</span> <span class="op">&amp;</span> <span class="va">METRIC</span> <span class="op"><a href="https://rdrr.io/r/base/match.html" class="external-link">%in%</a></span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span> <span class="st">"HHI"</span>, <span class="st">"CR4"</span> <span class="op">)</span> <span class="op">&amp;</span></span>
-<span>           <span class="va">RESOURCE</span> <span class="op">==</span> <span class="st">"TOTREV"</span> <span class="op">)</span></span>
-<span><span class="co">#&gt; <span style="color: #949494;"># A tibble: 8 × 8</span></span></span>
-<span><span class="co">#&gt;   GEO_LEVEL GEO   SUB    YEAR UNIVERSE RESOURCE METRIC VALUE</span></span>
-<span><span class="co">#&gt;   <span style="color: #949494; font-style: italic;">&lt;chr&gt;</span>     <span style="color: #949494; font-style: italic;">&lt;chr&gt;</span> <span style="color: #949494; font-style: italic;">&lt;chr&gt;</span> <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span> <span style="color: #949494; font-style: italic;">&lt;chr&gt;</span>    <span style="color: #949494; font-style: italic;">&lt;chr&gt;</span>    <span style="color: #949494; font-style: italic;">&lt;chr&gt;</span>  <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span></span></span>
-<span><span class="co">#&gt; <span style="color: #BCBCBC;">1</span> county    50007 ALL    <span style="text-decoration: underline;">2</span>016 filers   TOTREV   HHI    0.269</span></span>
-<span><span class="co">#&gt; <span style="color: #BCBCBC;">2</span> county    50007 ALL    <span style="text-decoration: underline;">2</span>016 filers   TOTREV   CR4    0.661</span></span>
-<span><span class="co">#&gt; <span style="color: #BCBCBC;">3</span> county    50007 ALL    <span style="text-decoration: underline;">2</span>017 filers   TOTREV   HHI    0.267</span></span>
-<span><span class="co">#&gt; <span style="color: #BCBCBC;">4</span> county    50007 ALL    <span style="text-decoration: underline;">2</span>017 filers   TOTREV   CR4    0.660</span></span>
-<span><span class="co">#&gt; <span style="color: #BCBCBC;">5</span> county    50007 ALL    <span style="text-decoration: underline;">2</span>018 filers   TOTREV   HHI    0.277</span></span>
-<span><span class="co">#&gt; <span style="color: #BCBCBC;">6</span> county    50007 ALL    <span style="text-decoration: underline;">2</span>018 filers   TOTREV   CR4    0.679</span></span>
-<span><span class="co">#&gt; <span style="color: #BCBCBC;">7</span> county    50007 ALL    <span style="text-decoration: underline;">2</span>019 filers   TOTREV   HHI    0.273</span></span>
-<span><span class="co">#&gt; <span style="color: #BCBCBC;">8</span> county    50007 ALL    <span style="text-decoration: underline;">2</span>019 filers   TOTREV   CR4    0.677</span></span></code></pre></div>
+<code class="sourceCode R"><span><span class="va">keep</span> <span class="op">&lt;-</span> <span class="va">m</span><span class="op">$</span><span class="va">GEO</span> <span class="op">==</span> <span class="st">"50007"</span> <span class="op">&amp;</span> <span class="va">m</span><span class="op">$</span><span class="va">SUB</span> <span class="op">==</span> <span class="st">"ALL"</span> <span class="op">&amp;</span></span>
+<span>        <span class="va">m</span><span class="op">$</span><span class="va">METRIC</span> <span class="op"><a href="https://rdrr.io/r/base/match.html" class="external-link">%in%</a></span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span> <span class="st">"HHI"</span>, <span class="st">"CR4"</span> <span class="op">)</span> <span class="op">&amp;</span> <span class="va">m</span><span class="op">$</span><span class="va">RESOURCE</span> <span class="op">==</span> <span class="st">"TOTREV"</span></span>
+<span></span>
+<span><span class="va">m</span><span class="op">[</span> <span class="va">keep</span>, <span class="op">]</span> <span class="op">|&gt;</span> <span class="fu">knitr</span><span class="fu">::</span><span class="fu"><a href="https://rdrr.io/pkg/knitr/man/kable.html" class="external-link">kable</a></span><span class="op">(</span> digits <span class="op">=</span> <span class="fl">3</span>, row.names <span class="op">=</span> <span class="cn">FALSE</span> <span class="op">)</span></span></code></pre></div>
+<table class="table">
+<thead><tr class="header">
+<th align="left">GEO_LEVEL</th>
+<th align="left">GEO</th>
+<th align="left">SUB</th>
+<th align="right">YEAR</th>
+<th align="left">UNIVERSE</th>
+<th align="left">RESOURCE</th>
+<th align="left">METRIC</th>
+<th align="right">VALUE</th>
+</tr></thead>
+<tbody>
+<tr class="odd">
+<td align="left">county</td>
+<td align="left">50007</td>
+<td align="left">ALL</td>
+<td align="right">2016</td>
+<td align="left">filers</td>
+<td align="left">TOTREV</td>
+<td align="left">HHI</td>
+<td align="right">0.269</td>
+</tr>
+<tr class="even">
+<td align="left">county</td>
+<td align="left">50007</td>
+<td align="left">ALL</td>
+<td align="right">2016</td>
+<td align="left">filers</td>
+<td align="left">TOTREV</td>
+<td align="left">CR4</td>
+<td align="right">0.661</td>
+</tr>
+<tr class="odd">
+<td align="left">county</td>
+<td align="left">50007</td>
+<td align="left">ALL</td>
+<td align="right">2017</td>
+<td align="left">filers</td>
+<td align="left">TOTREV</td>
+<td align="left">HHI</td>
+<td align="right">0.267</td>
+</tr>
+<tr class="even">
+<td align="left">county</td>
+<td align="left">50007</td>
+<td align="left">ALL</td>
+<td align="right">2017</td>
+<td align="left">filers</td>
+<td align="left">TOTREV</td>
+<td align="left">CR4</td>
+<td align="right">0.660</td>
+</tr>
+<tr class="odd">
+<td align="left">county</td>
+<td align="left">50007</td>
+<td align="left">ALL</td>
+<td align="right">2018</td>
+<td align="left">filers</td>
+<td align="left">TOTREV</td>
+<td align="left">HHI</td>
+<td align="right">0.277</td>
+</tr>
+<tr class="even">
+<td align="left">county</td>
+<td align="left">50007</td>
+<td align="left">ALL</td>
+<td align="right">2018</td>
+<td align="left">filers</td>
+<td align="left">TOTREV</td>
+<td align="left">CR4</td>
+<td align="right">0.679</td>
+</tr>
+<tr class="odd">
+<td align="left">county</td>
+<td align="left">50007</td>
+<td align="left">ALL</td>
+<td align="right">2019</td>
+<td align="left">filers</td>
+<td align="left">TOTREV</td>
+<td align="left">HHI</td>
+<td align="right">0.273</td>
+</tr>
+<tr class="even">
+<td align="left">county</td>
+<td align="left">50007</td>
+<td align="left">ALL</td>
+<td align="right">2019</td>
+<td align="left">filers</td>
+<td align="left">TOTREV</td>
+<td align="left">CR4</td>
+<td align="right">0.677</td>
+</tr>
+</tbody>
+</table>
 <div class="section level3">
 <h3 id="wide-tables">Wide tables<a class="anchor" aria-label="anchor" href="#wide-tables"></a>
 </h3>
@@ -287,26 +696,146 @@ across all subsectors:</p>
 resource, with metrics as columns. This is the layout of
 <code><a href="../reference/get_all_metrics.html">get_all_metrics()</a></code> and of the files the dashboard reads.</p>
 <div class="sourceCode" id="cb11"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="va">w</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/npc_build_metrics.html">npc_build_metrics</a></span><span class="op">(</span> <span class="fl">2019</span>, geo <span class="op">=</span> <span class="st">"cbsa"</span>, resources <span class="op">=</span> <span class="st">"TOTREV"</span>,</span>
-<span>                        metrics <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span> <span class="st">"HHI"</span>, <span class="st">"NHHI"</span>, <span class="st">"KWOKA"</span>, <span class="st">"DENSITY_PCTL_N"</span> <span class="op">)</span>,</span>
-<span>                        format <span class="op">=</span> <span class="st">"wide"</span> <span class="op">)</span></span>
+<code class="sourceCode R"><span><span class="va">metrics</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span> <span class="st">"HHI"</span>, <span class="st">"NHHI"</span>, <span class="st">"KWOKA"</span>, <span class="st">"DENSITY_PCTL_N"</span> <span class="op">)</span></span>
+<span></span>
+<span><span class="va">w</span> <span class="op">&lt;-</span></span>
+<span>  <span class="fu"><a href="../reference/npc_build_metrics.html">npc_build_metrics</a></span><span class="op">(</span></span>
+<span>    <span class="fl">2019</span>,</span>
+<span>    geo       <span class="op">=</span> <span class="st">"cbsa"</span>,</span>
+<span>    resources <span class="op">=</span> <span class="st">"TOTREV"</span>,</span>
+<span>    metrics   <span class="op">=</span> <span class="va">metrics</span>,</span>
+<span>    format    <span class="op">=</span> <span class="st">"wide"</span></span>
+<span>  <span class="op">)</span></span>
 <span><span class="co">#&gt; Reading 1 year(s) from the archive ...</span></span>
 <span><span class="co">#&gt; Building cbsa metrics for TOTREV ...</span></span>
+<span></span>
+<span><span class="co"># one table per geography and resource</span></span>
 <span><span class="fu"><a href="https://rdrr.io/r/base/names.html" class="external-link">names</a></span><span class="op">(</span> <span class="va">w</span> <span class="op">)</span></span>
 <span><span class="co">#&gt; [1] "cbsa_TOTREV"</span></span>
+<span></span>
 <span><span class="va">t</span> <span class="op">&lt;-</span> <span class="va">w</span><span class="op">$</span><span class="va">cbsa_TOTREV</span></span>
-<span><span class="fu"><a href="https://rdrr.io/r/base/subset.html" class="external-link">subset</a></span><span class="op">(</span> <span class="va">t</span>, <span class="va">SUB</span> <span class="op">==</span> <span class="st">"ALL"</span> <span class="op">&amp;</span> <span class="va">N</span> <span class="op">&gt;</span> <span class="fl">0</span> <span class="op">)</span></span>
-<span><span class="co">#&gt; <span style="color: #949494;"># A tibble: 7 × 11</span></span></span>
-<span><span class="co">#&gt;   GEO   SUB    YEAR     N        POP N_RES   TOTREV DENSITY_PCTL_N    HHI   NHHI</span></span>
-<span><span class="co">#&gt;   <span style="color: #949494; font-style: italic;">&lt;chr&gt;</span> <span style="color: #949494; font-style: italic;">&lt;chr&gt;</span> <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span> <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span>      <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span> <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span>    <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span>          <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span>  <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span>  <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span></span></span>
-<span><span class="co">#&gt; <span style="color: #BCBCBC;">1</span> 12740 ALL    <span style="text-decoration: underline;">2</span>019   258     <span style="text-decoration: underline;">59</span>780.   251   8.93<span style="color: #949494;">e</span>8              2 0.128  0.124 </span></span>
-<span><span class="co">#&gt; <span style="color: #BCBCBC;">2</span> 13540 ALL    <span style="text-decoration: underline;">2</span>019   129     <span style="text-decoration: underline;">37</span>325.   124   4.07<span style="color: #949494;">e</span>8              2 0.225  0.219 </span></span>
-<span><span class="co">#&gt; <span style="color: #BCBCBC;">3</span> 14710 ALL    <span style="text-decoration: underline;">2</span>019   191     <span style="text-decoration: underline;">45</span>766.   181   4.94<span style="color: #949494;">e</span>8              2 0.122  0.117 </span></span>
-<span><span class="co">#&gt; <span style="color: #BCBCBC;">4</span> 15540 ALL    <span style="text-decoration: underline;">2</span>019   491    <span style="text-decoration: underline;">224</span>132.   480   3.30<span style="color: #949494;">e</span>9              2 0.239  0.238 </span></span>
-<span><span class="co">#&gt; <span style="color: #BCBCBC;">5</span> 30150 ALL    <span style="text-decoration: underline;">2</span>019   291    <span style="text-decoration: underline;">220</span>936.   281   6.67<span style="color: #949494;">e</span>8              2 0.059<span style="text-decoration: underline;">3</span> 0.055<span style="text-decoration: underline;">9</span></span></span>
-<span><span class="co">#&gt; <span style="color: #BCBCBC;">6</span> 40860 ALL    <span style="text-decoration: underline;">2</span>019   125     <span style="text-decoration: underline;">60</span>679    117   4.66<span style="color: #949494;">e</span>8              2 0.423  0.418 </span></span>
-<span><span class="co">#&gt; <span style="color: #BCBCBC;">7</span> ALL   ALL    <span style="text-decoration: underline;">2</span>019  <span style="text-decoration: underline;">1</span>848 332<span style="text-decoration: underline;">508</span>258.  <span style="text-decoration: underline;">1</span>783   7.45<span style="color: #949494;">e</span>9             <span style="color: #BB0000;">NA</span> 0.055<span style="text-decoration: underline;">6</span> 0.055<span style="text-decoration: underline;">1</span></span></span>
-<span><span class="co">#&gt; <span style="color: #949494;"># ℹ 1 more variable: KWOKA &lt;dbl&gt;</span></span></span></code></pre></div>
+<span><span class="fu"><a href="https://rdrr.io/r/base/subset.html" class="external-link">subset</a></span><span class="op">(</span> <span class="va">t</span>, <span class="va">SUB</span> <span class="op">==</span> <span class="st">"ALL"</span> <span class="op">&amp;</span> <span class="va">N</span> <span class="op">&gt;</span> <span class="fl">0</span> <span class="op">)</span> <span class="op">|&gt;</span> <span class="fu">knitr</span><span class="fu">::</span><span class="fu"><a href="https://rdrr.io/pkg/knitr/man/kable.html" class="external-link">kable</a></span><span class="op">(</span> digits <span class="op">=</span> <span class="fl">3</span>, row.names <span class="op">=</span> <span class="cn">FALSE</span> <span class="op">)</span></span></code></pre></div>
+<table style="width:100%;" class="table">
+<colgroup>
+<col width="7%">
+<col width="4%">
+<col width="6%">
+<col width="6%">
+<col width="14%">
+<col width="7%">
+<col width="13%">
+<col width="18%">
+<col width="7%">
+<col width="7%">
+<col width="7%">
+</colgroup>
+<thead><tr class="header">
+<th align="left">GEO</th>
+<th align="left">SUB</th>
+<th align="right">YEAR</th>
+<th align="right">N</th>
+<th align="right">POP</th>
+<th align="right">N_RES</th>
+<th align="right">TOTREV</th>
+<th align="right">DENSITY_PCTL_N</th>
+<th align="right">HHI</th>
+<th align="right">NHHI</th>
+<th align="right">KWOKA</th>
+</tr></thead>
+<tbody>
+<tr class="odd">
+<td align="left">12740</td>
+<td align="left">ALL</td>
+<td align="right">2019</td>
+<td align="right">258</td>
+<td align="right">59779.7</td>
+<td align="right">251</td>
+<td align="right">892948016</td>
+<td align="right">2</td>
+<td align="right">0.128</td>
+<td align="right">0.124</td>
+<td align="right">0.018</td>
+</tr>
+<tr class="even">
+<td align="left">13540</td>
+<td align="left">ALL</td>
+<td align="right">2019</td>
+<td align="right">129</td>
+<td align="right">37324.8</td>
+<td align="right">124</td>
+<td align="right">407276766</td>
+<td align="right">2</td>
+<td align="right">0.225</td>
+<td align="right">0.219</td>
+<td align="right">0.079</td>
+</tr>
+<tr class="odd">
+<td align="left">14710</td>
+<td align="left">ALL</td>
+<td align="right">2019</td>
+<td align="right">191</td>
+<td align="right">45765.8</td>
+<td align="right">181</td>
+<td align="right">493992132</td>
+<td align="right">2</td>
+<td align="right">0.122</td>
+<td align="right">0.117</td>
+<td align="right">0.010</td>
+</tr>
+<tr class="even">
+<td align="left">15540</td>
+<td align="left">ALL</td>
+<td align="right">2019</td>
+<td align="right">491</td>
+<td align="right">224131.9</td>
+<td align="right">480</td>
+<td align="right">3298254730</td>
+<td align="right">2</td>
+<td align="right">0.239</td>
+<td align="right">0.238</td>
+<td align="right">0.153</td>
+</tr>
+<tr class="odd">
+<td align="left">30150</td>
+<td align="left">ALL</td>
+<td align="right">2019</td>
+<td align="right">291</td>
+<td align="right">220936.5</td>
+<td align="right">281</td>
+<td align="right">666541776</td>
+<td align="right">2</td>
+<td align="right">0.059</td>
+<td align="right">0.056</td>
+<td align="right">0.005</td>
+</tr>
+<tr class="even">
+<td align="left">40860</td>
+<td align="left">ALL</td>
+<td align="right">2019</td>
+<td align="right">125</td>
+<td align="right">60679.0</td>
+<td align="right">117</td>
+<td align="right">465598138</td>
+<td align="right">2</td>
+<td align="right">0.423</td>
+<td align="right">0.418</td>
+<td align="right">0.303</td>
+</tr>
+<tr class="odd">
+<td align="left">ALL</td>
+<td align="left">ALL</td>
+<td align="right">2019</td>
+<td align="right">1848</td>
+<td align="right">332508257.8</td>
+<td align="right">1783</td>
+<td align="right">7452491662</td>
+<td align="right">NA</td>
+<td align="right">0.056</td>
+<td align="right">0.055</td>
+<td align="right">0.025</td>
+</tr>
+</tbody>
+</table>
 <p>In this sample <code>DENSITY_PCTL_N</code> sits at its cap of 2 for
 every Vermont metro. The density model compares each market with every
 other market in the country, and in this sample only Vermont has any
@@ -326,29 +855,175 @@ appears;</li>
 </ul>
 <p>Reported years without a full window of data are dropped.</p>
 <div class="sourceCode" id="cb12"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="va">w3</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/npc_build_metrics.html">npc_build_metrics</a></span><span class="op">(</span> <span class="fl">2017</span><span class="op">:</span><span class="fl">2019</span>, geo <span class="op">=</span> <span class="st">"county"</span>, window <span class="op">=</span> <span class="fl">3</span>,</span>
-<span>                         metrics <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span> <span class="st">"DENSITY_PER_100K"</span>, <span class="st">"MEDIAN_AGE"</span> <span class="op">)</span>,</span>
-<span>                         format <span class="op">=</span> <span class="st">"wide"</span> <span class="op">)</span></span>
+<code class="sourceCode R"><span><span class="va">w3</span> <span class="op">&lt;-</span></span>
+<span>  <span class="fu"><a href="../reference/npc_build_metrics.html">npc_build_metrics</a></span><span class="op">(</span></span>
+<span>    <span class="fl">2017</span><span class="op">:</span><span class="fl">2019</span>,</span>
+<span>    geo     <span class="op">=</span> <span class="st">"county"</span>,</span>
+<span>    window  <span class="op">=</span> <span class="fl">3</span>,</span>
+<span>    metrics <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span> <span class="st">"DENSITY_PER_100K"</span>, <span class="st">"MEDIAN_AGE"</span> <span class="op">)</span>,</span>
+<span>    format  <span class="op">=</span> <span class="st">"wide"</span></span>
+<span>  <span class="op">)</span></span>
 <span><span class="co">#&gt; Reading 5 year(s) from the archive ...</span></span>
 <span><span class="co">#&gt; Building county metrics ...</span></span>
-<span><span class="fu"><a href="https://rdrr.io/r/base/subset.html" class="external-link">subset</a></span><span class="op">(</span> <span class="va">w3</span><span class="op">$</span><span class="va">county</span>, <span class="va">SUB</span> <span class="op">==</span> <span class="st">"ALL"</span> <span class="op">&amp;</span> <span class="fu"><a href="https://rdrr.io/r/base/substr.html" class="external-link">substr</a></span><span class="op">(</span> <span class="va">GEO</span>, <span class="fl">1</span>, <span class="fl">2</span> <span class="op">)</span> <span class="op">==</span> <span class="st">"50"</span> <span class="op">&amp;</span> <span class="va">YEAR</span> <span class="op">==</span> <span class="fl">2019</span> <span class="op">)</span></span>
-<span><span class="co">#&gt; <span style="color: #949494;"># A tibble: 14 × 8</span></span></span>
-<span><span class="co">#&gt;    GEO   SUB    YEAR     N     POP N_AGE DENSITY_PER_100K MEDIAN_AGE</span></span>
-<span><span class="co">#&gt;    <span style="color: #949494; font-style: italic;">&lt;chr&gt;</span> <span style="color: #949494; font-style: italic;">&lt;chr&gt;</span> <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span> <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span>   <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span> <span style="color: #949494; font-style: italic;">&lt;int&gt;</span>            <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span>      <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span></span></span>
-<span><span class="co">#&gt; <span style="color: #BCBCBC;"> 1</span> 50001 ALL    <span style="text-decoration: underline;">2</span>019   131  <span style="text-decoration: underline;">37</span>255.   129             352.       23  </span></span>
-<span><span class="co">#&gt; <span style="color: #BCBCBC;"> 2</span> 50003 ALL    <span style="text-decoration: underline;">2</span>019   134  <span style="text-decoration: underline;">37</span>303.   131             359.       24  </span></span>
-<span><span class="co">#&gt; <span style="color: #BCBCBC;"> 3</span> 50005 ALL    <span style="text-decoration: underline;">2</span>019    89  <span style="text-decoration: underline;">30</span>432.    86             292.       22  </span></span>
-<span><span class="co">#&gt; <span style="color: #BCBCBC;"> 4</span> 50007 ALL    <span style="text-decoration: underline;">2</span>019   452 <span style="text-decoration: underline;">165</span>967.   446             272.       17  </span></span>
-<span><span class="co">#&gt; <span style="color: #BCBCBC;"> 5</span> 50009 ALL    <span style="text-decoration: underline;">2</span>019    10   <span style="text-decoration: underline;">5</span>997.    10             167.       17.5</span></span>
-<span><span class="co">#&gt; <span style="color: #BCBCBC;"> 6</span> 50011 ALL    <span style="text-decoration: underline;">2</span>019    58  <span style="text-decoration: underline;">49</span>506     57             117.       20  </span></span>
-<span><span class="co">#&gt; <span style="color: #BCBCBC;"> 7</span> 50013 ALL    <span style="text-decoration: underline;">2</span>019    17   <span style="text-decoration: underline;">7</span>228.    16             235.       23.5</span></span>
-<span><span class="co">#&gt; <span style="color: #BCBCBC;"> 8</span> 50015 ALL    <span style="text-decoration: underline;">2</span>019    91  <span style="text-decoration: underline;">25</span>651     89             355.       19  </span></span>
-<span><span class="co">#&gt; <span style="color: #BCBCBC;"> 9</span> 50017 ALL    <span style="text-decoration: underline;">2</span>019    82  <span style="text-decoration: underline;">29</span>209.    81             281.       23  </span></span>
-<span><span class="co">#&gt; <span style="color: #BCBCBC;">10</span> 50019 ALL    <span style="text-decoration: underline;">2</span>019    60  <span style="text-decoration: underline;">27</span>361.    59             219.       24  </span></span>
-<span><span class="co">#&gt; <span style="color: #BCBCBC;">11</span> 50021 ALL    <span style="text-decoration: underline;">2</span>019   134  <span style="text-decoration: underline;">60</span>786    129             220.       21  </span></span>
-<span><span class="co">#&gt; <span style="color: #BCBCBC;">12</span> 50023 ALL    <span style="text-decoration: underline;">2</span>019   277  <span style="text-decoration: underline;">59</span>752.   274             464.       21  </span></span>
-<span><span class="co">#&gt; <span style="color: #BCBCBC;">13</span> 50025 ALL    <span style="text-decoration: underline;">2</span>019   196  <span style="text-decoration: underline;">45</span>627.   192             430.       21  </span></span>
-<span><span class="co">#&gt; <span style="color: #BCBCBC;">14</span> 50027 ALL    <span style="text-decoration: underline;">2</span>019   223  <span style="text-decoration: underline;">57</span>536.   221             388.       21</span></span></code></pre></div>
+<span></span>
+<span><span class="co"># Vermont counties, all subsectors, 2019 (pooled over 2017-2019)</span></span>
+<span><span class="va">pooled</span> <span class="op">&lt;-</span> <span class="va">w3</span><span class="op">$</span><span class="va">county</span></span>
+<span><span class="va">pooled</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/subset.html" class="external-link">subset</a></span><span class="op">(</span> <span class="va">pooled</span>, <span class="va">SUB</span> <span class="op">==</span> <span class="st">"ALL"</span> <span class="op">&amp;</span> <span class="fu"><a href="https://rdrr.io/r/base/substr.html" class="external-link">substr</a></span><span class="op">(</span> <span class="va">GEO</span>, <span class="fl">1</span>, <span class="fl">2</span> <span class="op">)</span> <span class="op">==</span> <span class="st">"50"</span> <span class="op">&amp;</span> <span class="va">YEAR</span> <span class="op">==</span> <span class="fl">2019</span> <span class="op">)</span></span>
+<span><span class="va">pooled</span> <span class="op">|&gt;</span> <span class="fu">knitr</span><span class="fu">::</span><span class="fu"><a href="https://rdrr.io/pkg/knitr/man/kable.html" class="external-link">kable</a></span><span class="op">(</span> digits <span class="op">=</span> <span class="fl">2</span>, row.names <span class="op">=</span> <span class="cn">FALSE</span> <span class="op">)</span></span></code></pre></div>
+<table class="table">
+<thead><tr class="header">
+<th align="left">GEO</th>
+<th align="left">SUB</th>
+<th align="right">YEAR</th>
+<th align="right">N</th>
+<th align="right">POP</th>
+<th align="right">N_AGE</th>
+<th align="right">DENSITY_PER_100K</th>
+<th align="right">MEDIAN_AGE</th>
+</tr></thead>
+<tbody>
+<tr class="odd">
+<td align="left">50001</td>
+<td align="left">ALL</td>
+<td align="right">2019</td>
+<td align="right">131</td>
+<td align="right">37254.6</td>
+<td align="right">129</td>
+<td align="right">351.63</td>
+<td align="right">23.0</td>
+</tr>
+<tr class="even">
+<td align="left">50003</td>
+<td align="left">ALL</td>
+<td align="right">2019</td>
+<td align="right">134</td>
+<td align="right">37302.6</td>
+<td align="right">131</td>
+<td align="right">359.22</td>
+<td align="right">24.0</td>
+</tr>
+<tr class="odd">
+<td align="left">50005</td>
+<td align="left">ALL</td>
+<td align="right">2019</td>
+<td align="right">89</td>
+<td align="right">30431.8</td>
+<td align="right">86</td>
+<td align="right">292.46</td>
+<td align="right">22.0</td>
+</tr>
+<tr class="even">
+<td align="left">50007</td>
+<td align="left">ALL</td>
+<td align="right">2019</td>
+<td align="right">452</td>
+<td align="right">165967.4</td>
+<td align="right">446</td>
+<td align="right">272.34</td>
+<td align="right">17.0</td>
+</tr>
+<tr class="odd">
+<td align="left">50009</td>
+<td align="left">ALL</td>
+<td align="right">2019</td>
+<td align="right">10</td>
+<td align="right">5997.2</td>
+<td align="right">10</td>
+<td align="right">166.74</td>
+<td align="right">17.5</td>
+</tr>
+<tr class="even">
+<td align="left">50011</td>
+<td align="left">ALL</td>
+<td align="right">2019</td>
+<td align="right">58</td>
+<td align="right">49506.0</td>
+<td align="right">57</td>
+<td align="right">117.16</td>
+<td align="right">20.0</td>
+</tr>
+<tr class="odd">
+<td align="left">50013</td>
+<td align="left">ALL</td>
+<td align="right">2019</td>
+<td align="right">17</td>
+<td align="right">7228.4</td>
+<td align="right">16</td>
+<td align="right">235.18</td>
+<td align="right">23.5</td>
+</tr>
+<tr class="even">
+<td align="left">50015</td>
+<td align="left">ALL</td>
+<td align="right">2019</td>
+<td align="right">91</td>
+<td align="right">25651.0</td>
+<td align="right">89</td>
+<td align="right">354.76</td>
+<td align="right">19.0</td>
+</tr>
+<tr class="odd">
+<td align="left">50017</td>
+<td align="left">ALL</td>
+<td align="right">2019</td>
+<td align="right">82</td>
+<td align="right">29208.8</td>
+<td align="right">81</td>
+<td align="right">280.74</td>
+<td align="right">23.0</td>
+</tr>
+<tr class="even">
+<td align="left">50019</td>
+<td align="left">ALL</td>
+<td align="right">2019</td>
+<td align="right">60</td>
+<td align="right">27360.6</td>
+<td align="right">59</td>
+<td align="right">219.29</td>
+<td align="right">24.0</td>
+</tr>
+<tr class="odd">
+<td align="left">50021</td>
+<td align="left">ALL</td>
+<td align="right">2019</td>
+<td align="right">134</td>
+<td align="right">60786.0</td>
+<td align="right">129</td>
+<td align="right">220.45</td>
+<td align="right">21.0</td>
+</tr>
+<tr class="even">
+<td align="left">50023</td>
+<td align="left">ALL</td>
+<td align="right">2019</td>
+<td align="right">277</td>
+<td align="right">59752.4</td>
+<td align="right">274</td>
+<td align="right">463.58</td>
+<td align="right">21.0</td>
+</tr>
+<tr class="odd">
+<td align="left">50025</td>
+<td align="left">ALL</td>
+<td align="right">2019</td>
+<td align="right">196</td>
+<td align="right">45626.6</td>
+<td align="right">192</td>
+<td align="right">429.57</td>
+<td align="right">21.0</td>
+</tr>
+<tr class="even">
+<td align="left">50027</td>
+<td align="left">ALL</td>
+<td align="right">2019</td>
+<td align="right">223</td>
+<td align="right">57536.4</td>
+<td align="right">221</td>
+<td align="right">387.58</td>
+<td align="right">21.0</td>
+</tr>
+</tbody>
+</table>
 </div>
 <div class="section level3">
 <h3 id="writing-results-with-a-manifest">Writing results with a manifest<a class="anchor" aria-label="anchor" href="#writing-results-with-a-manifest"></a>
@@ -359,42 +1034,85 @@ years, metrics, options and package version, so the build can be
 reproduced or compared with a later one.</p>
 <div class="sourceCode" id="cb13"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">out</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/file.path.html" class="external-link">file.path</a></span><span class="op">(</span> <span class="fu"><a href="https://rdrr.io/r/base/tempfile.html" class="external-link">tempdir</a></span><span class="op">(</span><span class="op">)</span>, <span class="st">"metrics"</span> <span class="op">)</span></span>
-<span><span class="va">res</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/npc_build_metrics.html">npc_build_metrics</a></span><span class="op">(</span> <span class="fl">2018</span><span class="op">:</span><span class="fl">2019</span>, geo <span class="op">=</span> <span class="st">"cbsa"</span>, resources <span class="op">=</span> <span class="st">"TOTREV"</span>,</span>
-<span>                          metrics <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span> <span class="st">"HHI"</span>, <span class="st">"GINI"</span> <span class="op">)</span>, format <span class="op">=</span> <span class="st">"wide"</span>,</span>
-<span>                          out_dir <span class="op">=</span> <span class="va">out</span> <span class="op">)</span></span>
+<span><span class="va">res</span> <span class="op">&lt;-</span></span>
+<span>  <span class="fu"><a href="../reference/npc_build_metrics.html">npc_build_metrics</a></span><span class="op">(</span></span>
+<span>    <span class="fl">2018</span><span class="op">:</span><span class="fl">2019</span>,</span>
+<span>    geo       <span class="op">=</span> <span class="st">"cbsa"</span>,</span>
+<span>    resources <span class="op">=</span> <span class="st">"TOTREV"</span>,</span>
+<span>    metrics   <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span> <span class="st">"HHI"</span>, <span class="st">"GINI"</span> <span class="op">)</span>,</span>
+<span>    format    <span class="op">=</span> <span class="st">"wide"</span>,</span>
+<span>    out_dir   <span class="op">=</span> <span class="va">out</span></span>
+<span>  <span class="op">)</span></span>
 <span><span class="co">#&gt; Reading 2 year(s) from the archive ...</span></span>
 <span><span class="co">#&gt; Building cbsa metrics for TOTREV ...</span></span>
-<span><span class="co">#&gt; Wrote results to C:\Users\jlecy\AppData\Local\Temp\Rtmpu4bcuV/metrics</span></span>
+<span><span class="co">#&gt; Wrote results to C:\Users\jlecy\AppData\Local\Temp\RtmpKgqvXG/metrics</span></span>
+<span></span>
 <span><span class="fu"><a href="https://rdrr.io/r/base/list.files.html" class="external-link">list.files</a></span><span class="op">(</span> <span class="va">out</span> <span class="op">)</span></span>
 <span><span class="co">#&gt; [1] "manifest.csv"                        </span></span>
 <span><span class="co">#&gt; [2] "NPCOMPETE-METRICS-BY-CBSA-TOTREV.CSV"</span></span>
-<span><span class="fu"><a href="https://rdrr.io/r/utils/head.html" class="external-link">head</a></span><span class="op">(</span> <span class="fu"><a href="https://rdrr.io/r/base/attr.html" class="external-link">attr</a></span><span class="op">(</span> <span class="va">res</span>, <span class="st">"manifest"</span> <span class="op">)</span>, <span class="fl">12</span> <span class="op">)</span></span>
-<span><span class="co">#&gt;                 key</span></span>
-<span><span class="co">#&gt; 1  data_source_file</span></span>
-<span><span class="co">#&gt; 2        data_built</span></span>
-<span><span class="co">#&gt; 3          universe</span></span>
-<span><span class="co">#&gt; 4            source</span></span>
-<span><span class="co">#&gt; 5             years</span></span>
-<span><span class="co">#&gt; 6            window</span></span>
-<span><span class="co">#&gt; 7               geo</span></span>
-<span><span class="co">#&gt; 8         resources</span></span>
-<span><span class="co">#&gt; 9           metrics</span></span>
-<span><span class="co">#&gt; 10       subsection</span></span>
-<span><span class="co">#&gt; 11  include_imputed</span></span>
-<span><span class="co">#&gt; 12 exclude_churches</span></span>
-<span><span class="co">#&gt;                                                                 value</span></span>
-<span><span class="co">#&gt; 1  C:/Users/jlecy/AppData/Local/Temp/Rtmpu4bcuV/soi-panel-vermont.csv</span></span>
-<span><span class="co">#&gt; 2                                                 2026-11-25 01:18:07</span></span>
-<span><span class="co">#&gt; 3                                                              filers</span></span>
-<span><span class="co">#&gt; 4                                                             archive</span></span>
-<span><span class="co">#&gt; 5                                                           2018,2019</span></span>
-<span><span class="co">#&gt; 6                                                                   1</span></span>
-<span><span class="co">#&gt; 7                                                                cbsa</span></span>
-<span><span class="co">#&gt; 8                                                              TOTREV</span></span>
-<span><span class="co">#&gt; 9                                                            HHI,GINI</span></span>
-<span><span class="co">#&gt; 10                                                                  3</span></span>
-<span><span class="co">#&gt; 11                                                               TRUE</span></span>
-<span><span class="co">#&gt; 12                                                              FALSE</span></span></code></pre></div>
+<span></span>
+<span><span class="co"># the first rows of the manifest: what was built, from what, and how</span></span>
+<span><span class="fu"><a href="https://rdrr.io/r/utils/head.html" class="external-link">head</a></span><span class="op">(</span> <span class="fu"><a href="https://rdrr.io/r/base/attr.html" class="external-link">attr</a></span><span class="op">(</span> <span class="va">res</span>, <span class="st">"manifest"</span> <span class="op">)</span>, <span class="fl">12</span> <span class="op">)</span> <span class="op">|&gt;</span> <span class="fu">knitr</span><span class="fu">::</span><span class="fu"><a href="https://rdrr.io/pkg/knitr/man/kable.html" class="external-link">kable</a></span><span class="op">(</span><span class="op">)</span></span></code></pre></div>
+<table class="table">
+<colgroup>
+<col width="20%">
+<col width="79%">
+</colgroup>
+<thead><tr class="header">
+<th align="left">key</th>
+<th align="left">value</th>
+</tr></thead>
+<tbody>
+<tr class="odd">
+<td align="left">data_source_file</td>
+<td align="left">C:/Users/jlecy/AppData/Local/Temp/RtmpKgqvXG/soi-panel-vermont.csv</td>
+</tr>
+<tr class="even">
+<td align="left">data_built</td>
+<td align="left">2026-11-30 23:15:29</td>
+</tr>
+<tr class="odd">
+<td align="left">universe</td>
+<td align="left">filers</td>
+</tr>
+<tr class="even">
+<td align="left">source</td>
+<td align="left">archive</td>
+</tr>
+<tr class="odd">
+<td align="left">years</td>
+<td align="left">2018,2019</td>
+</tr>
+<tr class="even">
+<td align="left">window</td>
+<td align="left">1</td>
+</tr>
+<tr class="odd">
+<td align="left">geo</td>
+<td align="left">cbsa</td>
+</tr>
+<tr class="even">
+<td align="left">resources</td>
+<td align="left">TOTREV</td>
+</tr>
+<tr class="odd">
+<td align="left">metrics</td>
+<td align="left">HHI,GINI</td>
+</tr>
+<tr class="even">
+<td align="left">subsection</td>
+<td align="left">3</td>
+</tr>
+<tr class="odd">
+<td align="left">include_imputed</td>
+<td align="left">TRUE</td>
+</tr>
+<tr class="even">
+<td align="left">exclude_churches</td>
+<td align="left">FALSE</td>
+</tr>
+</tbody>
+</table>
 </div>
 </div>
 <div class="section level2">

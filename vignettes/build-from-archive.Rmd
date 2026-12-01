@@ -67,18 +67,23 @@ add them before writing the CSV.
 
 ```{r}
 soi <- npo_panel_sample
-soi$SOURCE  <- ifelse( is.na( soi$TOTREV ), "", paste0( "SOI_", soi$TAXYEAR + 1, "_PC" ) )
-soi$EFILE_X <- "EFILE"
-soi$revocation_date <- ""
+
+# the columns the full panel has and the sample lacks
+src <- paste0( "SOI_", soi$TAXYEAR + 1, "_PC" )
+
+soi$SOURCE                       <- ifelse( is.na( soi$TOTREV ), "", src )
+soi$EFILE_X                      <- "EFILE"
+soi$revocation_date              <- ""
 soi$exemption_reinstatement_date <- ""
-soi$TOTLIA  <- NA
-soi$REVINVE <- NA
-soi$FISYEAR <- soi$TAXYEAR
-soi$FISMO   <- 12
+soi$TOTLIA                       <- NA
+soi$REVINVE                      <- NA
+soi$FISYEAR                      <- soi$TAXYEAR
+soi$FISMO                        <- 12
 
 csv <- file.path( tempdir(), "soi-panel-vermont.csv" )
 data.table::fwrite( soi, csv )
 
+# one Parquet file per tax year in the archive folder
 npc_build_archive( csv, overwrite = TRUE )
 ```
 
@@ -90,7 +95,7 @@ flagged years unless you ask it not to.
 
 ```{r}
 info <- npc_archive_info()
-info$year_counts
+info$year_counts |> knitr::kable()
 ```
 
 Each organization appears once per tax year. Where the source panel repeats
@@ -108,8 +113,9 @@ same metro boundaries.
 ```{r}
 orgs <- npc_get_orgs( 2018:2019 )
 dim( orgs )
-head( orgs[ c( "EIN2", "YEAR", "COUNTY_FIPS", "CBSA_FIPS", "NTEEV2",
-               "FILER_TYPE", "TOTREV" ) ] )
+
+vars <- c( "EIN2", "YEAR", "COUNTY_FIPS", "CBSA_FIPS", "NTEEV2", "FILER_TYPE", "TOTREV" )
+head( orgs[ vars ] ) |> knitr::kable()
 ```
 
 Rows marked `IMPUTED` fill a gap year between two filings: the organization
@@ -125,19 +131,27 @@ reports `SUB = "ALL"` and `GEO = "ALL"` rollups. `npc_metrics()` lists
 every metric.
 
 ```{r}
-npc_metrics()[ c( "id", "family", "by_resource" ) ]
+npc_metrics()[ c( "id", "family", "by_resource" ) ] |> knitr::kable()
 ```
 
 The default output is one long table, with one row per market, subsector,
 year, resource and metric:
 
 ```{r}
-m <- npc_build_metrics( 2016:2019, geo = "county",
-                        resources = c( "TOTREV", "NETASS" ),
-                        metrics = c( "HHI", "CR4", "GINI", "DENSITY_PER_100K",
-                                     "DENSITY_PCTL_N" ) )
-vt <- substr( m$GEO, 1, 2 ) == "50"     # every US county is in the frame; show Vermont
-head( m[ vt, ] )
+resources <- c( "TOTREV", "NETASS" )
+metrics   <- c( "HHI", "CR4", "GINI", "DENSITY_PER_100K", "DENSITY_PCTL_N" )
+
+m <-
+  npc_build_metrics(
+    2016:2019,
+    geo       = "county",
+    resources = resources,
+    metrics   = metrics
+  )
+
+# every US county is in the frame; show Vermont (state FIPS 50)
+vt <- substr( m$GEO, 1, 2 ) == "50"
+head( m[ vt, ] ) |> knitr::kable( digits = 3 )
 ```
 
 Metrics that do not depend on a resource, such as density, appear once with
@@ -147,8 +161,10 @@ Here is concentration of revenue in Chittenden County (Burlington) across
 all subsectors:
 
 ```{r}
-subset( m, GEO == "50007" & SUB == "ALL" & METRIC %in% c( "HHI", "CR4" ) &
-           RESOURCE == "TOTREV" )
+keep <- m$GEO == "50007" & m$SUB == "ALL" &
+        m$METRIC %in% c( "HHI", "CR4" ) & m$RESOURCE == "TOTREV"
+
+m[ keep, ] |> knitr::kable( digits = 3, row.names = FALSE )
 ```
 
 ### Wide tables
@@ -158,12 +174,22 @@ metrics as columns. This is the layout of `get_all_metrics()` and of the
 files the dashboard reads.
 
 ```{r}
-w <- npc_build_metrics( 2019, geo = "cbsa", resources = "TOTREV",
-                        metrics = c( "HHI", "NHHI", "KWOKA", "DENSITY_PCTL_N" ),
-                        format = "wide" )
+metrics <- c( "HHI", "NHHI", "KWOKA", "DENSITY_PCTL_N" )
+
+w <-
+  npc_build_metrics(
+    2019,
+    geo       = "cbsa",
+    resources = "TOTREV",
+    metrics   = metrics,
+    format    = "wide"
+  )
+
+# one table per geography and resource
 names( w )
+
 t <- w$cbsa_TOTREV
-subset( t, SUB == "ALL" & N > 0 )
+subset( t, SUB == "ALL" & N > 0 ) |> knitr::kable( digits = 3, row.names = FALSE )
 ```
 
 In this sample `DENSITY_PCTL_N` sits at its cap of 2 for every Vermont
@@ -184,10 +210,19 @@ year. `window = 3` pools three years for each reported year:
 Reported years without a full window of data are dropped.
 
 ```{r}
-w3 <- npc_build_metrics( 2017:2019, geo = "county", window = 3,
-                         metrics = c( "DENSITY_PER_100K", "MEDIAN_AGE" ),
-                         format = "wide" )
-subset( w3$county, SUB == "ALL" & substr( GEO, 1, 2 ) == "50" & YEAR == 2019 )
+w3 <-
+  npc_build_metrics(
+    2017:2019,
+    geo     = "county",
+    window  = 3,
+    metrics = c( "DENSITY_PER_100K", "MEDIAN_AGE" ),
+    format  = "wide"
+  )
+
+# Vermont counties, all subsectors, 2019 (pooled over 2017-2019)
+pooled <- w3$county
+pooled <- subset( pooled, SUB == "ALL" & substr( GEO, 1, 2 ) == "50" & YEAR == 2019 )
+pooled |> knitr::kable( digits = 2, row.names = FALSE )
 ```
 
 ### Writing results with a manifest
@@ -199,11 +234,20 @@ one.
 
 ```{r}
 out <- file.path( tempdir(), "metrics" )
-res <- npc_build_metrics( 2018:2019, geo = "cbsa", resources = "TOTREV",
-                          metrics = c( "HHI", "GINI" ), format = "wide",
-                          out_dir = out )
+res <-
+  npc_build_metrics(
+    2018:2019,
+    geo       = "cbsa",
+    resources = "TOTREV",
+    metrics   = c( "HHI", "GINI" ),
+    format    = "wide",
+    out_dir   = out
+  )
+
 list.files( out )
-head( attr( res, "manifest" ), 12 )
+
+# the first rows of the manifest: what was built, from what, and how
+head( attr( res, "manifest" ), 12 ) |> knitr::kable()
 ```
 
 ## Choices that change the results

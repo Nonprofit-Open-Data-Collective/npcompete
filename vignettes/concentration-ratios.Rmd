@@ -51,8 +51,15 @@ ntmaj12 <- c( ART = "Arts",           EDU = "Education",
 TOTREV <- c( 50, 30, 10, 5, 5 )
 toy    <- data.frame( GEO = "A", SUB = "ART", YEAR = 2020, TOTREV )
 
-cr <- get_cr_all( toy, geography = "GEO", subsector = "SUB",
-                  year = "YEAR", numbers = 1:5 )
+cr <-
+  get_cr_all(
+    toy,
+    geography = "GEO",
+    subsector = "SUB",
+    year      = "YEAR",
+    numbers   = 1:5
+  )
+
 subset( cr, GEO == "A" & SUB == "ART" ) |> knitr::kable( digits = 2 )
 ```
 
@@ -64,8 +71,7 @@ Pass `as_percent = TRUE` for a 0-100 scale.
 one row per organization-year. Here the market is the county.
 
 ```{r}
-vt <- get_cr_all( npo_panel_sample, geography = "COUNTY_FIPS",
-                  numbers = c( 1, 4, 8 ) )
+vt <- get_cr_all( npo_panel_sample, geography = "COUNTY_FIPS", numbers = c( 1, 4, 8 ) )
 
 # all subsectors combined, one row per county
 vt19 <- subset( vt, YEAR == 2019 & SUB == "ALL" & GEO != "ALL" )
@@ -118,10 +124,9 @@ eight organizations so that no ratio is capped at 1.
 big <- subset( markets, N > 8 )
 
 cr_cols <- paste0( "CR", 1:8 )
-curve   <- aggregate( big[ cr_cols ], by = list( NTMAJ12 = big$NTMAJ12 ),
-                      FUN = median )
-curve   <- tidyr::pivot_longer( curve, -NTMAJ12, names_to = "k",
-                                values_to = "CR" )
+# median CR1 to CR8 per subsector, one row per k
+curve   <- aggregate( big[ cr_cols ], by = list( NTMAJ12 = big$NTMAJ12 ), FUN = median )
+curve   <- tidyr::pivot_longer( curve, -NTMAJ12, names_to = "k", values_to = "CR" )
 curve$k <- as.integer( sub( "CR", "", curve$k ) )
 
 ggplot( curve, aes( k, CR ) ) +

@@ -108,7 +108,8 @@ for US 501(c)(3) organizations, built from NCCS data.</p>
 <code class="sourceCode R"><span><span class="kw"><a href="https://rdrr.io/r/base/library.html" class="external-link">library</a></span><span class="op">(</span> <span class="va"><a href="https://nonprofit-open-data-collective.github.io/npcompete/">npcompete</a></span> <span class="op">)</span></span>
 <span><span class="kw"><a href="https://rdrr.io/r/base/library.html" class="external-link">library</a></span><span class="op">(</span> <span class="va"><a href="https://ggplot2.tidyverse.org" class="external-link">ggplot2</a></span> <span class="op">)</span></span>
 <span></span>
-<span><span class="va">dd</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/readRDS.html" class="external-link">readRDS</a></span><span class="op">(</span> <span class="st">"dynamics-data.rds"</span> <span class="op">)</span>   <span class="co"># built by data-raw/create-dynamics-vignette-data.R</span></span></code></pre></div>
+<span><span class="co"># precomputed tables, built by data-raw/create-dynamics-vignette-data.R</span></span>
+<span><span class="va">dd</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/readRDS.html" class="external-link">readRDS</a></span><span class="op">(</span> <span class="st">"dynamics-data.rds"</span> <span class="op">)</span></span></code></pre></div>
 <p>The numbers below come from live NCCS builds
 (<code>source = "nccs"</code>). The script
 <code>data-raw/create-dynamics-vignette-data.R</code> in the package
@@ -291,30 +292,111 @@ directly, not inferred from a missing filing.</li>
 present throughout, <em>b</em> leaves after 2019, <em>c</em> enters in
 2020, and <em>d</em> misses 2019.</p>
 <div class="sourceCode" id="cb3"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="va">toy</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/data.frame.html" class="external-link">data.frame</a></span><span class="op">(</span></span>
-<span>  EIN2 <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span> <span class="st">"a"</span>, <span class="st">"a"</span>, <span class="st">"a"</span>, <span class="st">"a"</span>, <span class="st">"b"</span>, <span class="st">"b"</span>, <span class="st">"c"</span>, <span class="st">"c"</span>, <span class="st">"d"</span>, <span class="st">"d"</span>, <span class="st">"d"</span> <span class="op">)</span>,</span>
-<span>  GEO  <span class="op">=</span> <span class="st">"X"</span>, SUB <span class="op">=</span> <span class="st">"ART"</span>,</span>
-<span>  YEAR <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span> <span class="fl">2018</span><span class="op">:</span><span class="fl">2021</span>, <span class="fl">2018</span>, <span class="fl">2019</span>, <span class="fl">2020</span>, <span class="fl">2021</span>, <span class="fl">2018</span>, <span class="fl">2020</span>, <span class="fl">2021</span> <span class="op">)</span> <span class="op">)</span></span>
+<code class="sourceCode R"><span><span class="va">EIN2</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span> <span class="st">"a"</span>, <span class="st">"a"</span>, <span class="st">"a"</span>, <span class="st">"a"</span>,   <span class="st">"b"</span>, <span class="st">"b"</span>,   <span class="st">"c"</span>, <span class="st">"c"</span>,   <span class="st">"d"</span>, <span class="st">"d"</span>, <span class="st">"d"</span> <span class="op">)</span></span>
+<span><span class="va">YEAR</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span> <span class="fl">2018</span><span class="op">:</span><span class="fl">2021</span>,           <span class="fl">2018</span><span class="op">:</span><span class="fl">2019</span>,  <span class="fl">2020</span><span class="op">:</span><span class="fl">2021</span>,  <span class="fl">2018</span>, <span class="fl">2020</span>, <span class="fl">2021</span> <span class="op">)</span></span>
 <span></span>
-<span><span class="va">two</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/get_dynamics.html">get_dynamics</a></span><span class="op">(</span> <span class="va">toy</span>, geography <span class="op">=</span> <span class="st">"GEO"</span>, subsector <span class="op">=</span> <span class="st">"SUB"</span>, year <span class="op">=</span> <span class="st">"YEAR"</span>,</span>
-<span>                     absent_years <span class="op">=</span> <span class="fl">2</span> <span class="op">)</span></span>
-<span><span class="va">one</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/get_dynamics.html">get_dynamics</a></span><span class="op">(</span> <span class="va">toy</span>, geography <span class="op">=</span> <span class="st">"GEO"</span>, subsector <span class="op">=</span> <span class="st">"SUB"</span>, year <span class="op">=</span> <span class="st">"YEAR"</span>,</span>
-<span>                     absent_years <span class="op">=</span> <span class="fl">1</span> <span class="op">)</span></span>
+<span><span class="va">toy</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/data.frame.html" class="external-link">data.frame</a></span><span class="op">(</span> <span class="va">EIN2</span>, GEO <span class="op">=</span> <span class="st">"X"</span>, SUB <span class="op">=</span> <span class="st">"ART"</span>, <span class="va">YEAR</span> <span class="op">)</span></span>
+<span></span>
+<span><span class="va">two</span> <span class="op">&lt;-</span></span>
+<span>  <span class="fu"><a href="../reference/get_dynamics.html">get_dynamics</a></span><span class="op">(</span></span>
+<span>    <span class="va">toy</span>,</span>
+<span>    geography    <span class="op">=</span> <span class="st">"GEO"</span>,</span>
+<span>    subsector    <span class="op">=</span> <span class="st">"SUB"</span>,</span>
+<span>    year         <span class="op">=</span> <span class="st">"YEAR"</span>,</span>
+<span>    absent_years <span class="op">=</span> <span class="fl">2</span></span>
+<span>  <span class="op">)</span></span>
+<span></span>
+<span><span class="va">one</span> <span class="op">&lt;-</span></span>
+<span>  <span class="fu"><a href="../reference/get_dynamics.html">get_dynamics</a></span><span class="op">(</span></span>
+<span>    <span class="va">toy</span>,</span>
+<span>    geography    <span class="op">=</span> <span class="st">"GEO"</span>,</span>
+<span>    subsector    <span class="op">=</span> <span class="st">"SUB"</span>,</span>
+<span>    year         <span class="op">=</span> <span class="st">"YEAR"</span>,</span>
+<span>    absent_years <span class="op">=</span> <span class="fl">1</span></span>
+<span>  <span class="op">)</span></span>
+<span></span>
 <span><span class="va">cols</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span> <span class="st">"YEAR"</span>, <span class="st">"N_PREV"</span>, <span class="st">"ENTRIES"</span>, <span class="st">"EXITS"</span>, <span class="st">"ENTRY_RATE"</span>, <span class="st">"EXIT_RATE"</span> <span class="op">)</span></span>
-<span><span class="fu"><a href="https://rdrr.io/r/base/subset.html" class="external-link">subset</a></span><span class="op">(</span> <span class="va">two</span>, <span class="va">GEO</span> <span class="op">==</span> <span class="st">"X"</span> <span class="op">&amp;</span> <span class="va">SUB</span> <span class="op">==</span> <span class="st">"ALL"</span> <span class="op">)</span><span class="op">[</span> <span class="va">cols</span> <span class="op">]</span></span>
-<span><span class="co">#&gt; <span style="color: #949494;"># A tibble: 3 × 6</span></span></span>
-<span><span class="co">#&gt;    YEAR N_PREV ENTRIES EXITS ENTRY_RATE EXIT_RATE</span></span>
-<span><span class="co">#&gt;   <span style="color: #949494; font-style: italic;">&lt;int&gt;</span>  <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span>   <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span> <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span>      <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span>     <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span></span></span>
-<span><span class="co">#&gt; <span style="color: #BCBCBC;">1</span>  <span style="text-decoration: underline;">2</span>019      3       0     0      0         0    </span></span>
-<span><span class="co">#&gt; <span style="color: #BCBCBC;">2</span>  <span style="text-decoration: underline;">2</span>020      3       1     1      0.333     0.333</span></span>
-<span><span class="co">#&gt; <span style="color: #BCBCBC;">3</span>  <span style="text-decoration: underline;">2</span>021      3       0    <span style="color: #BB0000;">NA</span>      0        <span style="color: #BB0000;">NA</span></span></span>
-<span><span class="fu"><a href="https://rdrr.io/r/base/subset.html" class="external-link">subset</a></span><span class="op">(</span> <span class="va">one</span>, <span class="va">GEO</span> <span class="op">==</span> <span class="st">"X"</span> <span class="op">&amp;</span> <span class="va">SUB</span> <span class="op">==</span> <span class="st">"ALL"</span> <span class="op">)</span><span class="op">[</span> <span class="va">cols</span> <span class="op">]</span></span>
-<span><span class="co">#&gt; <span style="color: #949494;"># A tibble: 3 × 6</span></span></span>
-<span><span class="co">#&gt;    YEAR N_PREV ENTRIES EXITS ENTRY_RATE EXIT_RATE</span></span>
-<span><span class="co">#&gt;   <span style="color: #949494; font-style: italic;">&lt;int&gt;</span>  <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span>   <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span> <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span>      <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span>     <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span></span></span>
-<span><span class="co">#&gt; <span style="color: #BCBCBC;">1</span>  <span style="text-decoration: underline;">2</span>019      3       0     1          0     0.333</span></span>
-<span><span class="co">#&gt; <span style="color: #BCBCBC;">2</span>  <span style="text-decoration: underline;">2</span>020      2       2     1          1     0.5  </span></span>
-<span><span class="co">#&gt; <span style="color: #BCBCBC;">3</span>  <span style="text-decoration: underline;">2</span>021      3       0     0          0     0</span></span></code></pre></div>
+<span></span>
+<span><span class="co"># absent_years = 2: d's missing year is filled</span></span>
+<span><span class="fu"><a href="https://rdrr.io/r/base/subset.html" class="external-link">subset</a></span><span class="op">(</span> <span class="va">two</span>, <span class="va">GEO</span> <span class="op">==</span> <span class="st">"X"</span> <span class="op">&amp;</span> <span class="va">SUB</span> <span class="op">==</span> <span class="st">"ALL"</span> <span class="op">)</span><span class="op">[</span> <span class="va">cols</span> <span class="op">]</span> <span class="op">|&gt;</span></span>
+<span>  <span class="fu">knitr</span><span class="fu">::</span><span class="fu"><a href="https://rdrr.io/pkg/knitr/man/kable.html" class="external-link">kable</a></span><span class="op">(</span> digits <span class="op">=</span> <span class="fl">3</span>, row.names <span class="op">=</span> <span class="cn">FALSE</span> <span class="op">)</span></span></code></pre></div>
+<table class="table">
+<thead><tr class="header">
+<th align="right">YEAR</th>
+<th align="right">N_PREV</th>
+<th align="right">ENTRIES</th>
+<th align="right">EXITS</th>
+<th align="right">ENTRY_RATE</th>
+<th align="right">EXIT_RATE</th>
+</tr></thead>
+<tbody>
+<tr class="odd">
+<td align="right">2019</td>
+<td align="right">3</td>
+<td align="right">0</td>
+<td align="right">0</td>
+<td align="right">0.000</td>
+<td align="right">0.000</td>
+</tr>
+<tr class="even">
+<td align="right">2020</td>
+<td align="right">3</td>
+<td align="right">1</td>
+<td align="right">1</td>
+<td align="right">0.333</td>
+<td align="right">0.333</td>
+</tr>
+<tr class="odd">
+<td align="right">2021</td>
+<td align="right">3</td>
+<td align="right">0</td>
+<td align="right">NA</td>
+<td align="right">0.000</td>
+<td align="right">NA</td>
+</tr>
+</tbody>
+</table>
+<div class="sourceCode" id="cb4"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span></span>
+<span><span class="co"># absent_years = 1: d exits and re-enters</span></span>
+<span><span class="fu"><a href="https://rdrr.io/r/base/subset.html" class="external-link">subset</a></span><span class="op">(</span> <span class="va">one</span>, <span class="va">GEO</span> <span class="op">==</span> <span class="st">"X"</span> <span class="op">&amp;</span> <span class="va">SUB</span> <span class="op">==</span> <span class="st">"ALL"</span> <span class="op">)</span><span class="op">[</span> <span class="va">cols</span> <span class="op">]</span> <span class="op">|&gt;</span></span>
+<span>  <span class="fu">knitr</span><span class="fu">::</span><span class="fu"><a href="https://rdrr.io/pkg/knitr/man/kable.html" class="external-link">kable</a></span><span class="op">(</span> digits <span class="op">=</span> <span class="fl">3</span>, row.names <span class="op">=</span> <span class="cn">FALSE</span> <span class="op">)</span></span></code></pre></div>
+<table class="table">
+<thead><tr class="header">
+<th align="right">YEAR</th>
+<th align="right">N_PREV</th>
+<th align="right">ENTRIES</th>
+<th align="right">EXITS</th>
+<th align="right">ENTRY_RATE</th>
+<th align="right">EXIT_RATE</th>
+</tr></thead>
+<tbody>
+<tr class="odd">
+<td align="right">2019</td>
+<td align="right">3</td>
+<td align="right">0</td>
+<td align="right">1</td>
+<td align="right">0</td>
+<td align="right">0.333</td>
+</tr>
+<tr class="even">
+<td align="right">2020</td>
+<td align="right">2</td>
+<td align="right">2</td>
+<td align="right">1</td>
+<td align="right">1</td>
+<td align="right">0.500</td>
+</tr>
+<tr class="odd">
+<td align="right">2021</td>
+<td align="right">3</td>
+<td align="right">0</td>
+<td align="right">0</td>
+<td align="right">0</td>
+<td align="right">0.000</td>
+</tr>
+</tbody>
+</table>
 <p>With <code>absent_years = 2</code>, <em>d</em>’s missing year is
 filled and the only events are <em>c</em>’s entry and <em>b</em>’s exit.
 With <code>absent_years = 1</code>, <em>d</em> exits in 2019 and
@@ -376,15 +458,28 @@ leaves them out of <code>EXITS</code> and the rates.</p>
 <p>Dynamics metrics are not in <code>metrics = "default"</code>, because
 they read extra years. Name them, or use
 <code>metrics = "all"</code>:</p>
-<div class="sourceCode" id="cb4"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="fu"><a href="../reference/npc_build_metrics.html">npc_build_metrics</a></span><span class="op">(</span> <span class="fl">2013</span><span class="op">:</span><span class="fl">2021</span>, geo <span class="op">=</span> <span class="st">"cbsa"</span>, source <span class="op">=</span> <span class="st">"nccs"</span>,</span>
-<span>                   metrics <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span> <span class="st">"ENTRY_RATE"</span>, <span class="st">"EXIT_RATE"</span>, <span class="st">"NET_GROWTH"</span>,</span>
-<span>                                <span class="st">"CHURN_RATE"</span> <span class="op">)</span> <span class="op">)</span></span>
+<div class="sourceCode" id="cb5"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="co"># filers: entry and exit from filing</span></span>
+<span><span class="va">filer_metrics</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span> <span class="st">"ENTRY_RATE"</span>, <span class="st">"EXIT_RATE"</span>, <span class="st">"NET_GROWTH"</span>, <span class="st">"CHURN_RATE"</span> <span class="op">)</span></span>
 <span></span>
-<span><span class="fu"><a href="../reference/npc_build_metrics.html">npc_build_metrics</a></span><span class="op">(</span> <span class="fl">2011</span><span class="op">:</span><span class="fl">2022</span>, geo <span class="op">=</span> <span class="st">"county"</span>, source <span class="op">=</span> <span class="st">"nccs"</span>,</span>
-<span>                   universe <span class="op">=</span> <span class="st">"registered"</span>,</span>
-<span>                   metrics <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span> <span class="st">"EXIT_RATE"</span>, <span class="st">"GRADUATION_RATE"</span>, <span class="st">"DOWNGRADE_RATE"</span> <span class="op">)</span>,</span>
-<span>                   drop_ppa_revocations <span class="op">=</span> <span class="cn">TRUE</span> <span class="op">)</span></span></code></pre></div>
+<span><span class="fu"><a href="../reference/npc_build_metrics.html">npc_build_metrics</a></span><span class="op">(</span></span>
+<span>  <span class="fl">2013</span><span class="op">:</span><span class="fl">2021</span>,</span>
+<span>  geo     <span class="op">=</span> <span class="st">"cbsa"</span>,</span>
+<span>  source  <span class="op">=</span> <span class="st">"nccs"</span>,</span>
+<span>  metrics <span class="op">=</span> <span class="va">filer_metrics</span></span>
+<span><span class="op">)</span></span>
+<span></span>
+<span><span class="co"># registered: registry exits without the 2010-2012 mass revocations</span></span>
+<span><span class="va">reg_metrics</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span> <span class="st">"EXIT_RATE"</span>, <span class="st">"GRADUATION_RATE"</span>, <span class="st">"DOWNGRADE_RATE"</span> <span class="op">)</span></span>
+<span></span>
+<span><span class="fu"><a href="../reference/npc_build_metrics.html">npc_build_metrics</a></span><span class="op">(</span></span>
+<span>  <span class="fl">2011</span><span class="op">:</span><span class="fl">2022</span>,</span>
+<span>  geo                  <span class="op">=</span> <span class="st">"county"</span>,</span>
+<span>  source               <span class="op">=</span> <span class="st">"nccs"</span>,</span>
+<span>  universe             <span class="op">=</span> <span class="st">"registered"</span>,</span>
+<span>  metrics              <span class="op">=</span> <span class="va">reg_metrics</span>,</span>
+<span>  drop_ppa_revocations <span class="op">=</span> <span class="cn">TRUE</span></span>
+<span><span class="op">)</span></span></code></pre></div>
 </div>
 </div>
 </div>
@@ -400,7 +495,7 @@ organizations outside any CBSA. Filer dynamics cover tax years
 </h3>
 <p>About one filer in sixteen starts filing in a given year, and about
 the same share stops.</p>
-<div class="sourceCode" id="cb5"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb6"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">fn</span> <span class="op">&lt;-</span> <span class="va">dd</span><span class="op">$</span><span class="va">filers_national</span></span>
 <span><span class="va">long</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/cbind.html" class="external-link">rbind</a></span><span class="op">(</span></span>
 <span>  <span class="fu"><a href="https://rdrr.io/r/base/data.frame.html" class="external-link">data.frame</a></span><span class="op">(</span> YEAR <span class="op">=</span> <span class="va">fn</span><span class="op">$</span><span class="va">YEAR</span>, RATE <span class="op">=</span> <span class="va">fn</span><span class="op">$</span><span class="va">ENTRY_RATE</span>, SERIES <span class="op">=</span> <span class="st">"Entry"</span> <span class="op">)</span>,</span>
@@ -415,8 +510,8 @@ the same share stops.</p>
 <span>        title <span class="op">=</span> <span class="st">"Entry into and exit from filing, 501(c)(3) filers"</span> <span class="op">)</span> <span class="op">+</span></span>
 <span>  <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/ggtheme.html" class="external-link">theme_minimal</a></span><span class="op">(</span><span class="op">)</span> <span class="op">+</span> <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/theme.html" class="external-link">theme</a></span><span class="op">(</span> legend.position <span class="op">=</span> <span class="st">"top"</span> <span class="op">)</span></span></code></pre></div>
 <p><img src="dynamics_files/figure-html/unnamed-chunk-5-1.png" class="r-plt" alt="" width="100%"></p>
-<div class="sourceCode" id="cb6"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="fu">knitr</span><span class="fu">::</span><span class="fu"><a href="https://rdrr.io/pkg/knitr/man/kable.html" class="external-link">kable</a></span><span class="op">(</span> <span class="fu"><a href="https://rdrr.io/r/base/data.frame.html" class="external-link">data.frame</a></span><span class="op">(</span></span>
+<div class="sourceCode" id="cb7"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="va">tab</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/data.frame.html" class="external-link">data.frame</a></span><span class="op">(</span></span>
 <span>  Year         <span class="op">=</span> <span class="va">fn</span><span class="op">$</span><span class="va">YEAR</span>,</span>
 <span>  Filers       <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/format.html" class="external-link">format</a></span><span class="op">(</span> <span class="va">fn</span><span class="op">$</span><span class="va">N</span>, big.mark <span class="op">=</span> <span class="st">","</span> <span class="op">)</span>,</span>
 <span>  Entries      <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/format.html" class="external-link">format</a></span><span class="op">(</span> <span class="va">fn</span><span class="op">$</span><span class="va">ENTRIES</span>, big.mark <span class="op">=</span> <span class="st">","</span> <span class="op">)</span>,</span>
@@ -424,7 +519,10 @@ the same share stops.</p>
 <span>  `Entry rate` <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/sprintf.html" class="external-link">sprintf</a></span><span class="op">(</span> <span class="st">"%.1f%%"</span>, <span class="fl">100</span> <span class="op">*</span> <span class="va">fn</span><span class="op">$</span><span class="va">ENTRY_RATE</span> <span class="op">)</span>,</span>
 <span>  `Exit rate`  <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/sprintf.html" class="external-link">sprintf</a></span><span class="op">(</span> <span class="st">"%.1f%%"</span>, <span class="fl">100</span> <span class="op">*</span> <span class="va">fn</span><span class="op">$</span><span class="va">EXIT_RATE</span> <span class="op">)</span>,</span>
 <span>  `Net growth` <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/sprintf.html" class="external-link">sprintf</a></span><span class="op">(</span> <span class="st">"%+.1f%%"</span>, <span class="fl">100</span> <span class="op">*</span> <span class="va">fn</span><span class="op">$</span><span class="va">NET_GROWTH</span> <span class="op">)</span>,</span>
-<span>  check.names <span class="op">=</span> <span class="cn">FALSE</span> <span class="op">)</span> <span class="op">)</span></span></code></pre></div>
+<span>  check.names  <span class="op">=</span> <span class="cn">FALSE</span></span>
+<span><span class="op">)</span></span>
+<span></span>
+<span><span class="fu">knitr</span><span class="fu">::</span><span class="fu"><a href="https://rdrr.io/pkg/knitr/man/kable.html" class="external-link">kable</a></span><span class="op">(</span> <span class="va">tab</span> <span class="op">)</span></span></code></pre></div>
 <table class="table">
 <thead><tr class="header">
 <th align="right">Year</th>
@@ -543,10 +641,12 @@ as the registered-universe results below show.</p>
 <div class="section level3">
 <h3 id="subsectors-young-fields-churn-faster">Subsectors: young fields churn faster<a class="anchor" aria-label="anchor" href="#subsectors-young-fields-churn-faster"></a>
 </h3>
-<div class="sourceCode" id="cb7"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb8"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">fs</span> <span class="op">&lt;-</span> <span class="va">dd</span><span class="op">$</span><span class="va">filers_subsector</span></span>
 <span><span class="va">fs</span> <span class="op">&lt;-</span> <span class="va">fs</span><span class="op">[</span> <span class="va">fs</span><span class="op">$</span><span class="va">YEAR</span> <span class="op"><a href="https://rdrr.io/r/base/match.html" class="external-link">%in%</a></span> <span class="fl">2014</span><span class="op">:</span><span class="fl">2020</span> <span class="op">&amp;</span> <span class="va">fs</span><span class="op">$</span><span class="va">SUB</span> <span class="op">!=</span> <span class="st">"UNK"</span>, <span class="op">]</span></span>
-<span><span class="va">sub</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/stats/aggregate.html" class="external-link">aggregate</a></span><span class="op">(</span> <span class="fu"><a href="https://rdrr.io/r/base/cbind.html" class="external-link">cbind</a></span><span class="op">(</span> <span class="va">ENTRY_RATE</span>, <span class="va">EXIT_RATE</span>, <span class="va">N</span> <span class="op">)</span> <span class="op">~</span> <span class="va">SUB</span>, data <span class="op">=</span> <span class="va">fs</span>, FUN <span class="op">=</span> <span class="va">mean</span> <span class="op">)</span></span>
+<span></span>
+<span><span class="co"># average annual rates per subsector</span></span>
+<span><span class="va">sub</span>     <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/stats/aggregate.html" class="external-link">aggregate</a></span><span class="op">(</span> <span class="fu"><a href="https://rdrr.io/r/base/cbind.html" class="external-link">cbind</a></span><span class="op">(</span> <span class="va">ENTRY_RATE</span>, <span class="va">EXIT_RATE</span>, <span class="va">N</span> <span class="op">)</span> <span class="op">~</span> <span class="va">SUB</span>, data <span class="op">=</span> <span class="va">fs</span>, FUN <span class="op">=</span> <span class="va">mean</span> <span class="op">)</span></span>
 <span><span class="va">sub</span><span class="op">$</span><span class="va">SUB</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/stats/reorder.factor.html" class="external-link">reorder</a></span><span class="op">(</span> <span class="va">sub</span><span class="op">$</span><span class="va">SUB</span>, <span class="va">sub</span><span class="op">$</span><span class="va">ENTRY_RATE</span> <span class="op">)</span></span>
 <span></span>
 <span><span class="fu"><a href="https://ggplot2.tidyverse.org/reference/ggplot.html" class="external-link">ggplot</a></span><span class="op">(</span> <span class="va">sub</span> <span class="op">)</span> <span class="op">+</span></span>
@@ -580,13 +680,22 @@ health) enter at 6.5–7.5% and exit at about 6.3%.</li>
 <div class="section level3">
 <h3 id="metros-churn-rises-with-size-and-entry-and-exit-move-together">Metros: churn rises with size, and entry and exit move together<a class="anchor" aria-label="anchor" href="#metros-churn-rises-with-size-and-entry-and-exit-move-together"></a>
 </h3>
-<div class="sourceCode" id="cb8"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb9"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">cb</span> <span class="op">&lt;-</span> <span class="va">dd</span><span class="op">$</span><span class="va">filers_cbsa</span></span>
-<span><span class="va">cb</span> <span class="op">&lt;-</span> <span class="va">cb</span><span class="op">[</span> <span class="va">cb</span><span class="op">$</span><span class="va">YEAR</span> <span class="op"><a href="https://rdrr.io/r/base/match.html" class="external-link">%in%</a></span> <span class="fl">2014</span><span class="op">:</span><span class="fl">2020</span> <span class="op">&amp;</span> <span class="op">!</span><span class="fu"><a href="https://rdrr.io/r/base/NA.html" class="external-link">is.na</a></span><span class="op">(</span> <span class="va">cb</span><span class="op">$</span><span class="va">POP</span> <span class="op">)</span> <span class="op">&amp;</span> <span class="op">!</span><span class="fu"><a href="https://rdrr.io/r/base/NA.html" class="external-link">is.na</a></span><span class="op">(</span> <span class="va">cb</span><span class="op">$</span><span class="va">EXIT_RATE</span> <span class="op">)</span>, <span class="op">]</span></span>
-<span><span class="va">metro</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/stats/aggregate.html" class="external-link">aggregate</a></span><span class="op">(</span> <span class="fu"><a href="https://rdrr.io/r/base/cbind.html" class="external-link">cbind</a></span><span class="op">(</span> <span class="va">ENTRY_RATE</span>, <span class="va">EXIT_RATE</span>, <span class="va">NET_GROWTH</span>, <span class="va">N</span>, <span class="va">POP</span> <span class="op">)</span> <span class="op">~</span> <span class="va">GEO</span>,</span>
-<span>                    data <span class="op">=</span> <span class="va">cb</span>, FUN <span class="op">=</span> <span class="va">mean</span> <span class="op">)</span></span>
-<span><span class="va">metro</span><span class="op">$</span><span class="va">SIZE</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/cut.html" class="external-link">cut</a></span><span class="op">(</span> <span class="va">metro</span><span class="op">$</span><span class="va">POP</span>, <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span> <span class="fl">0</span>, <span class="fl">1e5</span>, <span class="fl">5e5</span>, <span class="fl">2e6</span>, <span class="cn">Inf</span> <span class="op">)</span>,</span>
-<span>                   labels <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span> <span class="st">"Under 100k"</span>, <span class="st">"100k-500k"</span>, <span class="st">"500k-2M"</span>, <span class="st">"2M+"</span> <span class="op">)</span> <span class="op">)</span></span>
+<span><span class="va">keep</span> <span class="op">&lt;-</span> <span class="va">cb</span><span class="op">$</span><span class="va">YEAR</span> <span class="op"><a href="https://rdrr.io/r/base/match.html" class="external-link">%in%</a></span> <span class="fl">2014</span><span class="op">:</span><span class="fl">2020</span> <span class="op">&amp;</span> <span class="op">!</span><span class="fu"><a href="https://rdrr.io/r/base/NA.html" class="external-link">is.na</a></span><span class="op">(</span> <span class="va">cb</span><span class="op">$</span><span class="va">POP</span> <span class="op">)</span> <span class="op">&amp;</span> <span class="op">!</span><span class="fu"><a href="https://rdrr.io/r/base/NA.html" class="external-link">is.na</a></span><span class="op">(</span> <span class="va">cb</span><span class="op">$</span><span class="va">EXIT_RATE</span> <span class="op">)</span></span>
+<span><span class="va">cb</span>   <span class="op">&lt;-</span> <span class="va">cb</span><span class="op">[</span> <span class="va">keep</span>, <span class="op">]</span></span>
+<span></span>
+<span><span class="co"># average annual rates per metro, 2014-2020</span></span>
+<span><span class="va">metro</span> <span class="op">&lt;-</span></span>
+<span>  <span class="fu"><a href="https://rdrr.io/r/stats/aggregate.html" class="external-link">aggregate</a></span><span class="op">(</span></span>
+<span>    <span class="fu"><a href="https://rdrr.io/r/base/cbind.html" class="external-link">cbind</a></span><span class="op">(</span> <span class="va">ENTRY_RATE</span>, <span class="va">EXIT_RATE</span>, <span class="va">NET_GROWTH</span>, <span class="va">N</span>, <span class="va">POP</span> <span class="op">)</span> <span class="op">~</span> <span class="va">GEO</span>,</span>
+<span>    data <span class="op">=</span> <span class="va">cb</span>,</span>
+<span>    FUN  <span class="op">=</span> <span class="va">mean</span></span>
+<span>  <span class="op">)</span></span>
+<span></span>
+<span><span class="va">breaks</span>     <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span> <span class="fl">0</span>, <span class="fl">1e5</span>, <span class="fl">5e5</span>, <span class="fl">2e6</span>, <span class="cn">Inf</span> <span class="op">)</span></span>
+<span><span class="va">sizes</span>      <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span> <span class="st">"Under 100k"</span>, <span class="st">"100k-500k"</span>, <span class="st">"500k-2M"</span>, <span class="st">"2M+"</span> <span class="op">)</span></span>
+<span><span class="va">metro</span><span class="op">$</span><span class="va">SIZE</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/cut.html" class="external-link">cut</a></span><span class="op">(</span> <span class="va">metro</span><span class="op">$</span><span class="va">POP</span>, <span class="va">breaks</span>, labels <span class="op">=</span> <span class="va">sizes</span> <span class="op">)</span></span>
 <span></span>
 <span><span class="fu"><a href="https://ggplot2.tidyverse.org/reference/ggplot.html" class="external-link">ggplot</a></span><span class="op">(</span> <span class="va">metro</span>, <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/aes.html" class="external-link">aes</a></span><span class="op">(</span> <span class="va">EXIT_RATE</span>, <span class="va">ENTRY_RATE</span> <span class="op">)</span> <span class="op">)</span> <span class="op">+</span></span>
 <span>  <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/geom_abline.html" class="external-link">geom_abline</a></span><span class="op">(</span> slope <span class="op">=</span> <span class="fl">1</span>, intercept <span class="op">=</span> <span class="fl">0</span>, colour <span class="op">=</span> <span class="st">"grey60"</span>, linetype <span class="op">=</span> <span class="fl">2</span> <span class="op">)</span> <span class="op">+</span></span>
@@ -594,21 +703,35 @@ health) enter at 6.5–7.5% and exit at about 6.3%.</li>
 <span>  <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/scale_continuous.html" class="external-link">scale_x_continuous</a></span><span class="op">(</span> labels <span class="op">=</span> <span class="fu">scales</span><span class="fu">::</span><span class="fu"><a href="https://scales.r-lib.org/reference/label_percent.html" class="external-link">label_percent</a></span><span class="op">(</span> accuracy <span class="op">=</span> <span class="fl">1</span> <span class="op">)</span> <span class="op">)</span> <span class="op">+</span></span>
 <span>  <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/scale_continuous.html" class="external-link">scale_y_continuous</a></span><span class="op">(</span> labels <span class="op">=</span> <span class="fu">scales</span><span class="fu">::</span><span class="fu"><a href="https://scales.r-lib.org/reference/label_percent.html" class="external-link">label_percent</a></span><span class="op">(</span> accuracy <span class="op">=</span> <span class="fl">1</span> <span class="op">)</span> <span class="op">)</span> <span class="op">+</span></span>
 <span>  <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/scale_size.html" class="external-link">scale_size_area</a></span><span class="op">(</span> max_size <span class="op">=</span> <span class="fl">8</span>, guide <span class="op">=</span> <span class="st">"none"</span> <span class="op">)</span> <span class="op">+</span></span>
-<span>  <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/labs.html" class="external-link">labs</a></span><span class="op">(</span> x <span class="op">=</span> <span class="st">"Exit rate"</span>, y <span class="op">=</span> <span class="st">"Entry rate"</span>, colour <span class="op">=</span> <span class="st">"Metro population"</span>,</span>
-<span>        title <span class="op">=</span> <span class="st">"Average entry and exit rates of filers, 2014-2020, by metro"</span>,</span>
-<span>        subtitle <span class="op">=</span> <span class="st">"Points above the dashed line are metros where the filer count grew"</span> <span class="op">)</span> <span class="op">+</span></span>
+<span>  <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/labs.html" class="external-link">labs</a></span><span class="op">(</span></span>
+<span>    x        <span class="op">=</span> <span class="st">"Exit rate"</span>,</span>
+<span>    y        <span class="op">=</span> <span class="st">"Entry rate"</span>,</span>
+<span>    colour   <span class="op">=</span> <span class="st">"Metro population"</span>,</span>
+<span>    title    <span class="op">=</span> <span class="st">"Average entry and exit rates of filers, 2014-2020, by metro"</span>,</span>
+<span>    subtitle <span class="op">=</span> <span class="st">"Points above the dashed line are metros where the filer count grew"</span></span>
+<span>  <span class="op">)</span> <span class="op">+</span></span>
 <span>  <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/ggtheme.html" class="external-link">theme_minimal</a></span><span class="op">(</span><span class="op">)</span></span></code></pre></div>
 <p><img src="dynamics_files/figure-html/unnamed-chunk-8-1.png" class="r-plt" alt="" width="100%"></p>
-<div class="sourceCode" id="cb9"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="va">by_size</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/stats/aggregate.html" class="external-link">aggregate</a></span><span class="op">(</span> <span class="fu"><a href="https://rdrr.io/r/base/cbind.html" class="external-link">cbind</a></span><span class="op">(</span> <span class="va">ENTRY_RATE</span>, <span class="va">EXIT_RATE</span>, <span class="va">NET_GROWTH</span> <span class="op">)</span> <span class="op">~</span> <span class="va">SIZE</span>,</span>
-<span>                      data <span class="op">=</span> <span class="va">metro</span>, FUN <span class="op">=</span> <span class="fu">stats</span><span class="fu">::</span><span class="va"><a href="https://rdrr.io/r/stats/median.html" class="external-link">median</a></span> <span class="op">)</span></span>
+<div class="sourceCode" id="cb10"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="co"># median metro in each size class</span></span>
+<span><span class="va">by_size</span> <span class="op">&lt;-</span></span>
+<span>  <span class="fu"><a href="https://rdrr.io/r/stats/aggregate.html" class="external-link">aggregate</a></span><span class="op">(</span></span>
+<span>    <span class="fu"><a href="https://rdrr.io/r/base/cbind.html" class="external-link">cbind</a></span><span class="op">(</span> <span class="va">ENTRY_RATE</span>, <span class="va">EXIT_RATE</span>, <span class="va">NET_GROWTH</span> <span class="op">)</span> <span class="op">~</span> <span class="va">SIZE</span>,</span>
+<span>    data <span class="op">=</span> <span class="va">metro</span>,</span>
+<span>    FUN  <span class="op">=</span> <span class="fu">stats</span><span class="fu">::</span><span class="va"><a href="https://rdrr.io/r/stats/median.html" class="external-link">median</a></span></span>
+<span>  <span class="op">)</span></span>
 <span><span class="va">by_size</span><span class="op">$</span><span class="va">METROS</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/vector.html" class="external-link">as.vector</a></span><span class="op">(</span> <span class="fu"><a href="https://rdrr.io/r/base/table.html" class="external-link">table</a></span><span class="op">(</span> <span class="va">metro</span><span class="op">$</span><span class="va">SIZE</span> <span class="op">)</span> <span class="op">)</span></span>
-<span><span class="fu">knitr</span><span class="fu">::</span><span class="fu"><a href="https://rdrr.io/pkg/knitr/man/kable.html" class="external-link">kable</a></span><span class="op">(</span> <span class="fu"><a href="https://rdrr.io/r/base/data.frame.html" class="external-link">data.frame</a></span><span class="op">(</span></span>
-<span>  `Metro population` <span class="op">=</span> <span class="va">by_size</span><span class="op">$</span><span class="va">SIZE</span>, Metros <span class="op">=</span> <span class="va">by_size</span><span class="op">$</span><span class="va">METROS</span>,</span>
+<span></span>
+<span><span class="va">tab</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/data.frame.html" class="external-link">data.frame</a></span><span class="op">(</span></span>
+<span>  `Metro population`  <span class="op">=</span> <span class="va">by_size</span><span class="op">$</span><span class="va">SIZE</span>,</span>
+<span>  Metros              <span class="op">=</span> <span class="va">by_size</span><span class="op">$</span><span class="va">METROS</span>,</span>
 <span>  `Median entry rate` <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/sprintf.html" class="external-link">sprintf</a></span><span class="op">(</span> <span class="st">"%.1f%%"</span>, <span class="fl">100</span> <span class="op">*</span> <span class="va">by_size</span><span class="op">$</span><span class="va">ENTRY_RATE</span> <span class="op">)</span>,</span>
 <span>  `Median exit rate`  <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/sprintf.html" class="external-link">sprintf</a></span><span class="op">(</span> <span class="st">"%.1f%%"</span>, <span class="fl">100</span> <span class="op">*</span> <span class="va">by_size</span><span class="op">$</span><span class="va">EXIT_RATE</span> <span class="op">)</span>,</span>
 <span>  `Median net growth` <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/sprintf.html" class="external-link">sprintf</a></span><span class="op">(</span> <span class="st">"%+.2f%%"</span>, <span class="fl">100</span> <span class="op">*</span> <span class="va">by_size</span><span class="op">$</span><span class="va">NET_GROWTH</span> <span class="op">)</span>,</span>
-<span>  check.names <span class="op">=</span> <span class="cn">FALSE</span> <span class="op">)</span> <span class="op">)</span></span></code></pre></div>
+<span>  check.names         <span class="op">=</span> <span class="cn">FALSE</span></span>
+<span><span class="op">)</span></span>
+<span></span>
+<span><span class="fu">knitr</span><span class="fu">::</span><span class="fu"><a href="https://rdrr.io/pkg/knitr/man/kable.html" class="external-link">kable</a></span><span class="op">(</span> <span class="va">tab</span> <span class="op">)</span></span></code></pre></div>
 <table style="width:100%;" class="table">
 <colgroup>
 <col width="22%">
@@ -677,15 +800,21 @@ figures average 2014–2020 for each metro.</p>
 </h3>
 <p>Counting every registered organization tells a different story.
 Filers are fewer than a third of registered 501(c)(3)s.</p>
-<div class="sourceCode" id="cb10"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb11"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">rc</span> <span class="op">&lt;-</span> <span class="va">dd</span><span class="op">$</span><span class="va">registered_counts</span></span>
 <span><span class="va">rc</span> <span class="op">&lt;-</span> <span class="va">rc</span><span class="op">[</span> <span class="va">rc</span><span class="op">$</span><span class="va">YEAR</span> <span class="op">&gt;=</span> <span class="fl">2012</span>, <span class="op">]</span></span>
+<span></span>
+<span><span class="co"># one row per year and filer type</span></span>
+<span><span class="va">YEAR</span> <span class="op">&lt;-</span> <span class="va">rc</span><span class="op">$</span><span class="va">YEAR</span></span>
 <span><span class="va">comp</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/cbind.html" class="external-link">rbind</a></span><span class="op">(</span></span>
-<span>  <span class="fu"><a href="https://rdrr.io/r/base/data.frame.html" class="external-link">data.frame</a></span><span class="op">(</span> YEAR <span class="op">=</span> <span class="va">rc</span><span class="op">$</span><span class="va">YEAR</span>, N <span class="op">=</span> <span class="va">rc</span><span class="op">$</span><span class="va">N_990</span> <span class="op">+</span> <span class="va">rc</span><span class="op">$</span><span class="va">N_990EZ</span>, TYPE <span class="op">=</span> <span class="st">"990 / 990-EZ"</span> <span class="op">)</span>,</span>
-<span>  <span class="fu"><a href="https://rdrr.io/r/base/data.frame.html" class="external-link">data.frame</a></span><span class="op">(</span> YEAR <span class="op">=</span> <span class="va">rc</span><span class="op">$</span><span class="va">YEAR</span>, N <span class="op">=</span> <span class="va">rc</span><span class="op">$</span><span class="va">N_990PF</span>,            TYPE <span class="op">=</span> <span class="st">"990-PF"</span> <span class="op">)</span>,</span>
-<span>  <span class="fu"><a href="https://rdrr.io/r/base/data.frame.html" class="external-link">data.frame</a></span><span class="op">(</span> YEAR <span class="op">=</span> <span class="va">rc</span><span class="op">$</span><span class="va">YEAR</span>, N <span class="op">=</span> <span class="va">rc</span><span class="op">$</span><span class="va">N_990N</span>,             TYPE <span class="op">=</span> <span class="st">"990-N"</span> <span class="op">)</span>,</span>
-<span>  <span class="fu"><a href="https://rdrr.io/r/base/data.frame.html" class="external-link">data.frame</a></span><span class="op">(</span> YEAR <span class="op">=</span> <span class="va">rc</span><span class="op">$</span><span class="va">YEAR</span>, N <span class="op">=</span> <span class="va">rc</span><span class="op">$</span><span class="va">N_NONFILER</span>,         TYPE <span class="op">=</span> <span class="st">"Non-filer"</span> <span class="op">)</span> <span class="op">)</span></span>
-<span><span class="va">comp</span><span class="op">$</span><span class="va">TYPE</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/factor.html" class="external-link">factor</a></span><span class="op">(</span> <span class="va">comp</span><span class="op">$</span><span class="va">TYPE</span>, <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span> <span class="st">"Non-filer"</span>, <span class="st">"990-N"</span>, <span class="st">"990-PF"</span>, <span class="st">"990 / 990-EZ"</span> <span class="op">)</span> <span class="op">)</span></span>
+<span>  <span class="fu"><a href="https://rdrr.io/r/base/data.frame.html" class="external-link">data.frame</a></span><span class="op">(</span> <span class="va">YEAR</span>, N <span class="op">=</span> <span class="va">rc</span><span class="op">$</span><span class="va">N_990</span> <span class="op">+</span> <span class="va">rc</span><span class="op">$</span><span class="va">N_990EZ</span>, TYPE <span class="op">=</span> <span class="st">"990 / 990-EZ"</span> <span class="op">)</span>,</span>
+<span>  <span class="fu"><a href="https://rdrr.io/r/base/data.frame.html" class="external-link">data.frame</a></span><span class="op">(</span> <span class="va">YEAR</span>, N <span class="op">=</span> <span class="va">rc</span><span class="op">$</span><span class="va">N_990PF</span>,            TYPE <span class="op">=</span> <span class="st">"990-PF"</span> <span class="op">)</span>,</span>
+<span>  <span class="fu"><a href="https://rdrr.io/r/base/data.frame.html" class="external-link">data.frame</a></span><span class="op">(</span> <span class="va">YEAR</span>, N <span class="op">=</span> <span class="va">rc</span><span class="op">$</span><span class="va">N_990N</span>,             TYPE <span class="op">=</span> <span class="st">"990-N"</span> <span class="op">)</span>,</span>
+<span>  <span class="fu"><a href="https://rdrr.io/r/base/data.frame.html" class="external-link">data.frame</a></span><span class="op">(</span> <span class="va">YEAR</span>, N <span class="op">=</span> <span class="va">rc</span><span class="op">$</span><span class="va">N_NONFILER</span>,         TYPE <span class="op">=</span> <span class="st">"Non-filer"</span> <span class="op">)</span></span>
+<span><span class="op">)</span></span>
+<span></span>
+<span><span class="va">types</span>     <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span> <span class="st">"Non-filer"</span>, <span class="st">"990-N"</span>, <span class="st">"990-PF"</span>, <span class="st">"990 / 990-EZ"</span> <span class="op">)</span></span>
+<span><span class="va">comp</span><span class="op">$</span><span class="va">TYPE</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/factor.html" class="external-link">factor</a></span><span class="op">(</span> <span class="va">comp</span><span class="op">$</span><span class="va">TYPE</span>, <span class="va">types</span> <span class="op">)</span></span>
 <span></span>
 <span><span class="fu"><a href="https://ggplot2.tidyverse.org/reference/ggplot.html" class="external-link">ggplot</a></span><span class="op">(</span> <span class="va">comp</span>, <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/aes.html" class="external-link">aes</a></span><span class="op">(</span> <span class="va">YEAR</span>, <span class="va">N</span>, fill <span class="op">=</span> <span class="va">TYPE</span> <span class="op">)</span> <span class="op">)</span> <span class="op">+</span></span>
 <span>  <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/geom_ribbon.html" class="external-link">geom_area</a></span><span class="op">(</span> alpha <span class="op">=</span> <span class="fl">0.85</span> <span class="op">)</span> <span class="op">+</span></span>
@@ -701,7 +830,7 @@ number grows fastest, from 655,000 in 2012 to 866,000 in 2022.</p>
 <div class="section level4">
 <h4 id="exits-the-2010-2012-revocations-and-the-bmf-gap">Exits: the 2010-2012 revocations and the BMF gap<a class="anchor" aria-label="anchor" href="#exits-the-2010-2012-revocations-and-the-bmf-gap"></a>
 </h4>
-<div class="sourceCode" id="cb11"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb12"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">rn</span> <span class="op">&lt;-</span> <span class="va">dd</span><span class="op">$</span><span class="va">registered_national</span></span>
 <span><span class="va">np</span> <span class="op">&lt;-</span> <span class="va">dd</span><span class="op">$</span><span class="va">registered_noppa</span></span>
 <span><span class="va">ex</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/cbind.html" class="external-link">rbind</a></span><span class="op">(</span></span>
@@ -718,8 +847,12 @@ number grows fastest, from 655,000 in 2012 to 866,000 in 2022.</p>
 <span>  <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/scale_continuous.html" class="external-link">scale_y_continuous</a></span><span class="op">(</span> labels <span class="op">=</span> <span class="fu">scales</span><span class="fu">::</span><span class="fu"><a href="https://scales.r-lib.org/reference/label_percent.html" class="external-link">label_percent</a></span><span class="op">(</span> accuracy <span class="op">=</span> <span class="fl">1</span> <span class="op">)</span>,</span>
 <span>                      limits <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span> <span class="fl">0</span>, <span class="cn">NA</span> <span class="op">)</span> <span class="op">)</span> <span class="op">+</span></span>
 <span>  <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/scale_continuous.html" class="external-link">scale_x_continuous</a></span><span class="op">(</span> breaks <span class="op">=</span> <span class="va">rn</span><span class="op">$</span><span class="va">YEAR</span> <span class="op">)</span> <span class="op">+</span></span>
-<span>  <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/labs.html" class="external-link">labs</a></span><span class="op">(</span> x <span class="op">=</span> <span class="st">"Tax year"</span>, y <span class="op">=</span> <span class="st">"Share of the prior year's registered organizations"</span>,</span>
-<span>        colour <span class="op">=</span> <span class="cn">NULL</span>, title <span class="op">=</span> <span class="st">"Exits from the IRS registry, 501(c)(3)s"</span> <span class="op">)</span> <span class="op">+</span></span>
+<span>  <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/labs.html" class="external-link">labs</a></span><span class="op">(</span></span>
+<span>    x      <span class="op">=</span> <span class="st">"Tax year"</span>,</span>
+<span>    y      <span class="op">=</span> <span class="st">"Share of the prior year's registered organizations"</span>,</span>
+<span>    colour <span class="op">=</span> <span class="cn">NULL</span>,</span>
+<span>    title  <span class="op">=</span> <span class="st">"Exits from the IRS registry, 501(c)(3)s"</span></span>
+<span>  <span class="op">)</span> <span class="op">+</span></span>
 <span>  <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/ggtheme.html" class="external-link">theme_minimal</a></span><span class="op">(</span><span class="op">)</span> <span class="op">+</span> <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/theme.html" class="external-link">theme</a></span><span class="op">(</span> legend.position <span class="op">=</span> <span class="st">"top"</span> <span class="op">)</span></span></code></pre></div>
 <p><img src="dynamics_files/figure-html/unnamed-chunk-11-1.png" class="r-plt" alt="" width="100%"></p>
 <ul>
@@ -747,7 +880,7 @@ organizations that stop filing are still registered.</li>
 <div class="section level4">
 <h4 id="graduation-and-downgrade-1">Graduation and downgrade<a class="anchor" aria-label="anchor" href="#graduation-and-downgrade-1"></a>
 </h4>
-<div class="sourceCode" id="cb12"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb13"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">gd</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/cbind.html" class="external-link">rbind</a></span><span class="op">(</span></span>
 <span>  <span class="fu"><a href="https://rdrr.io/r/base/data.frame.html" class="external-link">data.frame</a></span><span class="op">(</span> YEAR <span class="op">=</span> <span class="va">rn</span><span class="op">$</span><span class="va">YEAR</span>, RATE <span class="op">=</span> <span class="va">rn</span><span class="op">$</span><span class="va">GRADUATION_RATE</span>,</span>
 <span>              SERIES <span class="op">=</span> <span class="st">"Graduation: grassroots to filer"</span> <span class="op">)</span>,</span>
@@ -759,8 +892,12 @@ organizations that stop filing are still registered.</li>
 <span>  <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/scale_continuous.html" class="external-link">scale_y_continuous</a></span><span class="op">(</span> labels <span class="op">=</span> <span class="fu">scales</span><span class="fu">::</span><span class="fu"><a href="https://scales.r-lib.org/reference/label_percent.html" class="external-link">label_percent</a></span><span class="op">(</span> accuracy <span class="op">=</span> <span class="fl">1</span> <span class="op">)</span>,</span>
 <span>                      limits <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span> <span class="fl">0</span>, <span class="cn">NA</span> <span class="op">)</span> <span class="op">)</span> <span class="op">+</span></span>
 <span>  <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/scale_continuous.html" class="external-link">scale_x_continuous</a></span><span class="op">(</span> breaks <span class="op">=</span> <span class="fl">2013</span><span class="op">:</span><span class="fl">2022</span> <span class="op">)</span> <span class="op">+</span></span>
-<span>  <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/labs.html" class="external-link">labs</a></span><span class="op">(</span> x <span class="op">=</span> <span class="st">"Tax year"</span>, y <span class="op">=</span> <span class="st">"Share of the group in the prior year"</span>, colour <span class="op">=</span> <span class="cn">NULL</span>,</span>
-<span>        title <span class="op">=</span> <span class="st">"Moves between grassroots and filer status, 501(c)(3)s"</span> <span class="op">)</span> <span class="op">+</span></span>
+<span>  <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/labs.html" class="external-link">labs</a></span><span class="op">(</span></span>
+<span>    x      <span class="op">=</span> <span class="st">"Tax year"</span>,</span>
+<span>    y      <span class="op">=</span> <span class="st">"Share of the group in the prior year"</span>,</span>
+<span>    colour <span class="op">=</span> <span class="cn">NULL</span>,</span>
+<span>    title  <span class="op">=</span> <span class="st">"Moves between grassroots and filer status, 501(c)(3)s"</span></span>
+<span>  <span class="op">)</span> <span class="op">+</span></span>
 <span>  <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/ggtheme.html" class="external-link">theme_minimal</a></span><span class="op">(</span><span class="op">)</span> <span class="op">+</span> <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/theme.html" class="external-link">theme</a></span><span class="op">(</span> legend.position <span class="op">=</span> <span class="st">"top"</span> <span class="op">)</span></span></code></pre></div>
 <p><img src="dynamics_files/figure-html/unnamed-chunk-12-1.png" class="r-plt" alt="" width="100%"></p>
 <ul>
@@ -785,20 +922,31 @@ reappear in 2012.</p>
 <div class="section level4">
 <h4 id="which-subsectors-leave-the-registry">Which subsectors leave the registry<a class="anchor" aria-label="anchor" href="#which-subsectors-leave-the-registry"></a>
 </h4>
-<div class="sourceCode" id="cb13"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb14"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">rs</span> <span class="op">&lt;-</span> <span class="va">dd</span><span class="op">$</span><span class="va">registered_subsector</span></span>
-<span><span class="va">rs</span> <span class="op">&lt;-</span> <span class="va">rs</span><span class="op">[</span> <span class="va">rs</span><span class="op">$</span><span class="va">YEAR</span> <span class="op"><a href="https://rdrr.io/r/base/match.html" class="external-link">%in%</a></span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span> <span class="fl">2013</span><span class="op">:</span><span class="fl">2016</span>, <span class="fl">2019</span><span class="op">:</span><span class="fl">2022</span> <span class="op">)</span> <span class="op">&amp;</span> <span class="op">!</span><span class="va">rs</span><span class="op">$</span><span class="va">SUB</span> <span class="op"><a href="https://rdrr.io/r/base/match.html" class="external-link">%in%</a></span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span> <span class="st">"UNK"</span>, <span class="st">"UNU"</span> <span class="op">)</span>, <span class="op">]</span></span>
-<span><span class="va">rsub</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/stats/aggregate.html" class="external-link">aggregate</a></span><span class="op">(</span> <span class="fu"><a href="https://rdrr.io/r/base/cbind.html" class="external-link">cbind</a></span><span class="op">(</span> <span class="va">ENTRY_RATE</span>, <span class="va">EXIT_RATE</span>, <span class="va">GRADUATION_RATE</span>, <span class="va">DOWNGRADE_RATE</span> <span class="op">)</span> <span class="op">~</span> <span class="va">SUB</span>,</span>
-<span>                   data <span class="op">=</span> <span class="va">rs</span>, FUN <span class="op">=</span> <span class="va">mean</span> <span class="op">)</span></span>
+<span><span class="co"># leave out the BMF gap years and the unclassified groups</span></span>
+<span><span class="va">keep</span> <span class="op">&lt;-</span> <span class="va">rs</span><span class="op">$</span><span class="va">YEAR</span> <span class="op"><a href="https://rdrr.io/r/base/match.html" class="external-link">%in%</a></span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span> <span class="fl">2013</span><span class="op">:</span><span class="fl">2016</span>, <span class="fl">2019</span><span class="op">:</span><span class="fl">2022</span> <span class="op">)</span> <span class="op">&amp;</span> <span class="op">!</span><span class="va">rs</span><span class="op">$</span><span class="va">SUB</span> <span class="op"><a href="https://rdrr.io/r/base/match.html" class="external-link">%in%</a></span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span> <span class="st">"UNK"</span>, <span class="st">"UNU"</span> <span class="op">)</span></span>
+<span><span class="va">rs</span>   <span class="op">&lt;-</span> <span class="va">rs</span><span class="op">[</span> <span class="va">keep</span>, <span class="op">]</span></span>
+<span></span>
+<span><span class="va">rsub</span> <span class="op">&lt;-</span></span>
+<span>  <span class="fu"><a href="https://rdrr.io/r/stats/aggregate.html" class="external-link">aggregate</a></span><span class="op">(</span></span>
+<span>    <span class="fu"><a href="https://rdrr.io/r/base/cbind.html" class="external-link">cbind</a></span><span class="op">(</span> <span class="va">ENTRY_RATE</span>, <span class="va">EXIT_RATE</span>, <span class="va">GRADUATION_RATE</span>, <span class="va">DOWNGRADE_RATE</span> <span class="op">)</span> <span class="op">~</span> <span class="va">SUB</span>,</span>
+<span>    data <span class="op">=</span> <span class="va">rs</span>,</span>
+<span>    FUN  <span class="op">=</span> <span class="va">mean</span></span>
+<span>  <span class="op">)</span></span>
 <span><span class="va">rsub</span> <span class="op">&lt;-</span> <span class="va">rsub</span><span class="op">[</span> <span class="fu"><a href="https://rdrr.io/r/base/order.html" class="external-link">order</a></span><span class="op">(</span> <span class="op">-</span><span class="va">rsub</span><span class="op">$</span><span class="va">EXIT_RATE</span> <span class="op">)</span>, <span class="op">]</span></span>
-<span><span class="fu">knitr</span><span class="fu">::</span><span class="fu"><a href="https://rdrr.io/pkg/knitr/man/kable.html" class="external-link">kable</a></span><span class="op">(</span> <span class="fu"><a href="https://rdrr.io/r/base/data.frame.html" class="external-link">data.frame</a></span><span class="op">(</span></span>
+<span></span>
+<span><span class="va">tab</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/data.frame.html" class="external-link">data.frame</a></span><span class="op">(</span></span>
 <span>  Subsector         <span class="op">=</span> <span class="va">rsub</span><span class="op">$</span><span class="va">SUB</span>,</span>
 <span>  `Entry rate`      <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/sprintf.html" class="external-link">sprintf</a></span><span class="op">(</span> <span class="st">"%.1f%%"</span>, <span class="fl">100</span> <span class="op">*</span> <span class="va">rsub</span><span class="op">$</span><span class="va">ENTRY_RATE</span> <span class="op">)</span>,</span>
 <span>  `Exit rate`       <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/sprintf.html" class="external-link">sprintf</a></span><span class="op">(</span> <span class="st">"%.1f%%"</span>, <span class="fl">100</span> <span class="op">*</span> <span class="va">rsub</span><span class="op">$</span><span class="va">EXIT_RATE</span> <span class="op">)</span>,</span>
 <span>  `Graduation rate` <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/sprintf.html" class="external-link">sprintf</a></span><span class="op">(</span> <span class="st">"%.1f%%"</span>, <span class="fl">100</span> <span class="op">*</span> <span class="va">rsub</span><span class="op">$</span><span class="va">GRADUATION_RATE</span> <span class="op">)</span>,</span>
 <span>  `Downgrade rate`  <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/sprintf.html" class="external-link">sprintf</a></span><span class="op">(</span> <span class="st">"%.1f%%"</span>, <span class="fl">100</span> <span class="op">*</span> <span class="va">rsub</span><span class="op">$</span><span class="va">DOWNGRADE_RATE</span> <span class="op">)</span>,</span>
-<span>  check.names <span class="op">=</span> <span class="cn">FALSE</span> <span class="op">)</span>,</span>
-<span>  caption <span class="op">=</span> <span class="st">"Registered 501(c)(3)s, average of 2013-2016 and 2019-2022 (BMF gap years left out)"</span> <span class="op">)</span></span></code></pre></div>
+<span>  check.names       <span class="op">=</span> <span class="cn">FALSE</span></span>
+<span><span class="op">)</span></span>
+<span></span>
+<span><span class="va">caption</span> <span class="op">&lt;-</span> <span class="st">"Registered 501(c)(3)s, average of 2013-2016 and 2019-2022 (BMF gap years left out)"</span></span>
+<span><span class="fu">knitr</span><span class="fu">::</span><span class="fu"><a href="https://rdrr.io/pkg/knitr/man/kable.html" class="external-link">kable</a></span><span class="op">(</span> <span class="va">tab</span>, caption <span class="op">=</span> <span class="va">caption</span> <span class="op">)</span></span></code></pre></div>
 <table class="table">
 <caption>Registered 501(c)(3)s, average of 2013-2016 and 2019-2022 (BMF
 gap years left out)</caption>

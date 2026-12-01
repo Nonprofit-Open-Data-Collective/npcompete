@@ -155,8 +155,7 @@ indices carry PC2.
 
 ```{r, fig.asp = 0.7}
 L <- data.frame( metric = rownames( pca$rotation ), pca$rotation[ , 1:2 ] )
-L <- tidyr::pivot_longer( L, c( PC1, PC2 ), names_to = "component",
-                          values_to = "loading" )
+L <- tidyr::pivot_longer( L, c( PC1, PC2 ), names_to = "component", values_to = "loading" )
 L$metric <- factor( L$metric, levels = rev( rownames( pca$rotation ) ) )
 
 ggplot( L, aes( loading, metric ) ) +
@@ -175,8 +174,7 @@ component is arbitrary; read it from the loadings.
 
 ```{r}
 scores <- data.frame( POP = metros$POP, pca$x[ , 1:2 ] )
-scores <- tidyr::pivot_longer( scores, c( PC1, PC2 ),
-                               names_to = "component", values_to = "score" )
+scores <- tidyr::pivot_longer( scores, c( PC1, PC2 ), names_to = "component", values_to = "score" )
 
 ggplot( scores, aes( POP, score ) ) +
   geom_point( colour = "grey55", alpha = 0.4, size = 1 ) +
@@ -206,8 +204,13 @@ fa_vars <- c( "HHI", "CR4", "CR8", "KWOKA", "GINI",
 
 r_fa <- cor( X[ fa_vars ], method = "spearman" )
 
-fa2 <- factanal( covmat = r_fa, factors = 2, n.obs = nrow( X ),
-                 rotation = "varimax" )
+fa2 <-
+  factanal(
+    covmat   = r_fa,
+    factors  = 2,
+    n.obs    = nrow( X ),
+    rotation = "varimax"
+  )
 ```
 
 Loadings (blank below 0.3) and uniqueness, the share of each metric's
@@ -235,8 +238,13 @@ showed: dominance by the leader (HHI, Kwoka) versus the weight of the top
 tier as a whole (CR4, CR8).
 
 ```{r}
-fa3 <- factanal( covmat = r_fa, factors = 3, n.obs = nrow( X ),
-                 rotation = "varimax" )
+fa3 <-
+  factanal(
+    covmat   = r_fa,
+    factors  = 3,
+    n.obs    = nrow( X ),
+    rotation = "varimax"
+  )
 
 loading_table( fa3 ) |> knitr::kable( digits = 2 )
 ```
