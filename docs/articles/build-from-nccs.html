@@ -164,22 +164,29 @@ or the <code>NPCOMPETE_CACHE</code> environment variable.</p>
 <p><code><a href="../reference/npc_build_metrics.html">npc_build_metrics()</a></code> builds any tax years it needs that
 are not in the cache yet, then computes the metrics:</p>
 <div class="sourceCode" id="cb4"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="va">m</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/npc_build_metrics.html">npc_build_metrics</a></span><span class="op">(</span> <span class="fl">2018</span><span class="op">:</span><span class="fl">2019</span>, geo <span class="op">=</span> <span class="st">"cbsa"</span>,</span>
-<span>                        resources <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span> <span class="st">"TOTREV"</span>, <span class="st">"NETASS"</span> <span class="op">)</span>,</span>
-<span>                        source <span class="op">=</span> <span class="st">"nccs"</span> <span class="op">)</span></span></code></pre></div>
+<code class="sourceCode R"><span><span class="co"># downloads and caches the years it needs on the first run (a few minutes)</span></span>
+<span><span class="va">m</span> <span class="op">&lt;-</span></span>
+<span>  <span class="fu"><a href="../reference/npc_build_metrics.html">npc_build_metrics</a></span><span class="op">(</span></span>
+<span>    <span class="fl">2018</span><span class="op">:</span><span class="fl">2019</span>,</span>
+<span>    geo       <span class="op">=</span> <span class="st">"cbsa"</span>,</span>
+<span>    resources <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span> <span class="st">"TOTREV"</span>, <span class="st">"NETASS"</span> <span class="op">)</span>,</span>
+<span>    source    <span class="op">=</span> <span class="st">"nccs"</span></span>
+<span>  <span class="op">)</span></span></code></pre></div>
 <pre><code><span><span class="co">#&gt; Building tax year(s) 2018, 2019 from NCCS downloads into D:/data/npcompete-nccs ...</span></span>
-<span><span class="co">#&gt; Downloading https://nccsdata.s3.us-east-1.amazonaws.com/geocoding/unified-bmf/latest/bmf_unified_geocoded.parquet ...</span></span>
+<span><span class="co">#&gt; Downloading .../geocoding/unified-bmf/latest/bmf_unified_geocoded.parquet ...</span></span>
 <span><span class="co">#&gt; Reading the unified BMF ...</span></span>
-<span><span class="co">#&gt; Downloading https://nccsdata.s3.us-east-1.amazonaws.com/processed_merged/core/2018/990combined/core_2018_990combined.parquet ...</span></span>
-<span><span class="co">#&gt; Downloading https://nccsdata.s3.us-east-1.amazonaws.com/processed_merged/core/2019/990combined/core_2019_990combined.parquet ...</span></span>
-<span><span class="co">#&gt; Downloading https://nccsdata.s3.us-east-1.amazonaws.com/processed_merged/core/2020/990combined/core_2020_990combined.parquet ...</span></span>
+<span><span class="co">#&gt; Downloading .../processed_merged/core/2018/990combined/core_2018_990combined.parquet ...</span></span>
+<span><span class="co">#&gt; Downloading .../processed_merged/core/2019/990combined/core_2019_990combined.parquet ...</span></span>
+<span><span class="co">#&gt; Downloading .../processed_merged/core/2020/990combined/core_2020_990combined.parquet ...</span></span>
 <span><span class="co">#&gt; Harmonizing 1,580,115 CORE rows ...</span></span>
 <span><span class="co">#&gt; Done: 1,047,660 rows for tax years 2018-2019.</span></span>
 <span><span class="co">#&gt; Reading 2 year(s) from the NCCS build ...</span></span>
 <span><span class="co">#&gt; Building cbsa metrics for TOTREV ...</span></span>
 <span><span class="co">#&gt; Building cbsa metrics for NETASS ...</span></span></code></pre>
-<p>The first run downloads about 0.8 GB and takes a few minutes. Later
-runs for the same years read only the cache.</p>
+<p>The downloads come from
+<code>https://nccsdata.s3.us-east-1.amazonaws.com</code>. The first run
+downloads about 0.8 GB and takes a few minutes. Later runs for the same
+years read only the cache.</p>
 </div>
 <div class="section level2">
 <h2 id="or-build-the-organization-table-first">Or build the organization table first<a class="anchor" aria-label="anchor" href="#or-build-the-organization-table-first"></a>
@@ -194,23 +201,113 @@ table can grow a few years at a time:</p>
 it. Its year counts also record the CORE files and the BMF version used
 for each tax year:</p>
 <div class="sourceCode" id="cb7"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="fu"><a href="../reference/npc_archive_info.html">npc_archive_info</a></span><span class="op">(</span> <span class="fu"><a href="../reference/npc_cache_dir.html">npc_cache_dir</a></span><span class="op">(</span><span class="op">)</span> <span class="op">)</span><span class="op">$</span><span class="va">year_counts</span></span></code></pre></div>
-<pre><code><span><span class="co">#&gt;   YEAR      N SHARE_OF_MEDIAN INCOMPLETE</span></span>
-<span><span class="co">#&gt; 1 2018 524647           1.002      FALSE</span></span>
-<span><span class="co">#&gt; 2 2019 523013           0.998      FALSE</span></span></code></pre>
+<code class="sourceCode R"><span><span class="va">info</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/npc_archive_info.html">npc_archive_info</a></span><span class="op">(</span> <span class="fu"><a href="../reference/npc_cache_dir.html">npc_cache_dir</a></span><span class="op">(</span><span class="op">)</span> <span class="op">)</span></span>
+<span><span class="va">info</span><span class="op">$</span><span class="va">year_counts</span> <span class="op">|&gt;</span> <span class="fu">knitr</span><span class="fu">::</span><span class="fu"><a href="https://rdrr.io/pkg/knitr/man/kable.html" class="external-link">kable</a></span><span class="op">(</span><span class="op">)</span></span></code></pre></div>
+<table class="table">
+<thead><tr class="header">
+<th align="right">YEAR</th>
+<th align="right">N</th>
+<th align="right">SHARE_OF_MEDIAN</th>
+<th align="left">INCOMPLETE</th>
+</tr></thead>
+<tbody>
+<tr class="odd">
+<td align="right">2018</td>
+<td align="right">524647</td>
+<td align="right">1.002</td>
+<td align="left">FALSE</td>
+</tr>
+<tr class="even">
+<td align="right">2019</td>
+<td align="right">523013</td>
+<td align="right">0.998</td>
+<td align="left">FALSE</td>
+</tr>
+</tbody>
+</table>
 <p>These counts include every subsection. <code><a href="../reference/npc_get_orgs.html">npc_get_orgs()</a></code>
 keeps 501(c)(3) organizations by default:</p>
-<div class="sourceCode" id="cb9"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb8"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">orgs</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/npc_get_orgs.html">npc_get_orgs</a></span><span class="op">(</span> <span class="fl">2019</span>, source <span class="op">=</span> <span class="st">"nccs"</span> <span class="op">)</span></span>
-<span><span class="fu"><a href="https://rdrr.io/r/utils/head.html" class="external-link">head</a></span><span class="op">(</span> <span class="va">orgs</span><span class="op">[</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span> <span class="st">"EIN2"</span>, <span class="st">"YEAR"</span>, <span class="st">"COUNTY_FIPS"</span>, <span class="st">"CBSA_FIPS"</span>, <span class="st">"NTEEV2"</span>,</span>
-<span>               <span class="st">"FILER_TYPE"</span>, <span class="st">"TOTREV"</span> <span class="op">)</span> <span class="op">]</span> <span class="op">)</span></span></code></pre></div>
-<pre><code><span><span class="co">#&gt;             EIN2 YEAR COUNTY_FIPS CBSA_FIPS     NTEEV2 FILER_TYPE   TOTREV</span></span>
-<span><span class="co">#&gt; 1 EIN-01-0011694 2019       25009     14460 PSB-S00-NS      990EZ     8332</span></span>
-<span><span class="co">#&gt; 2 EIN-01-0015091 2019       34027     35620 HMS-N64-RG      990EZ   113339</span></span>
-<span><span class="co">#&gt; 3 EIN-01-0017496 2019       23031     38860 UNU-Z99-RG      990EZ   152931</span></span>
-<span><span class="co">#&gt; 4 EIN-01-0024645 2019       23019     12620 ART-A69-RG        990  1084597</span></span>
-<span><span class="co">#&gt; 5 EIN-01-0032215 2019       23015      &lt;NA&gt; UNU-Z99-RG        990     1405</span></span>
-<span><span class="co">#&gt; 6 EIN-01-0130427 2019       23005     38860 HOS-E22-RG        990 49375323</span></span></code></pre>
+<span></span>
+<span><span class="va">vars</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span> <span class="st">"EIN2"</span>, <span class="st">"YEAR"</span>, <span class="st">"COUNTY_FIPS"</span>, <span class="st">"CBSA_FIPS"</span>, <span class="st">"NTEEV2"</span>, <span class="st">"FILER_TYPE"</span>, <span class="st">"TOTREV"</span> <span class="op">)</span></span>
+<span><span class="fu"><a href="https://rdrr.io/r/utils/head.html" class="external-link">head</a></span><span class="op">(</span> <span class="va">orgs</span><span class="op">[</span> <span class="va">vars</span> <span class="op">]</span> <span class="op">)</span> <span class="op">|&gt;</span> <span class="fu">knitr</span><span class="fu">::</span><span class="fu"><a href="https://rdrr.io/pkg/knitr/man/kable.html" class="external-link">kable</a></span><span class="op">(</span><span class="op">)</span></span></code></pre></div>
+<table class="table">
+<colgroup>
+<col width="20%">
+<col width="7%">
+<col width="16%">
+<col width="13%">
+<col width="15%">
+<col width="15%">
+<col width="12%">
+</colgroup>
+<thead><tr class="header">
+<th align="left">EIN2</th>
+<th align="right">YEAR</th>
+<th align="left">COUNTY_FIPS</th>
+<th align="left">CBSA_FIPS</th>
+<th align="left">NTEEV2</th>
+<th align="left">FILER_TYPE</th>
+<th align="right">TOTREV</th>
+</tr></thead>
+<tbody>
+<tr class="odd">
+<td align="left">EIN-01-0011694</td>
+<td align="right">2019</td>
+<td align="left">25009</td>
+<td align="left">14460</td>
+<td align="left">PSB-S00-NS</td>
+<td align="left">990EZ</td>
+<td align="right">8332</td>
+</tr>
+<tr class="even">
+<td align="left">EIN-01-0015091</td>
+<td align="right">2019</td>
+<td align="left">34027</td>
+<td align="left">35620</td>
+<td align="left">HMS-N64-RG</td>
+<td align="left">990EZ</td>
+<td align="right">113339</td>
+</tr>
+<tr class="odd">
+<td align="left">EIN-01-0017496</td>
+<td align="right">2019</td>
+<td align="left">23031</td>
+<td align="left">38860</td>
+<td align="left">UNU-Z99-RG</td>
+<td align="left">990EZ</td>
+<td align="right">152931</td>
+</tr>
+<tr class="even">
+<td align="left">EIN-01-0024645</td>
+<td align="right">2019</td>
+<td align="left">23019</td>
+<td align="left">12620</td>
+<td align="left">ART-A69-RG</td>
+<td align="left">990</td>
+<td align="right">1084597</td>
+</tr>
+<tr class="odd">
+<td align="left">EIN-01-0032215</td>
+<td align="right">2019</td>
+<td align="left">23015</td>
+<td align="left">NA</td>
+<td align="left">UNU-Z99-RG</td>
+<td align="left">990</td>
+<td align="right">1405</td>
+</tr>
+<tr class="even">
+<td align="left">EIN-01-0130427</td>
+<td align="right">2019</td>
+<td align="left">23005</td>
+<td align="left">38860</td>
+<td align="left">HOS-E22-RG</td>
+<td align="left">990</td>
+<td align="right">49375323</td>
+</tr>
+</tbody>
+</table>
 <p><code>CBSA_FIPS</code> is <code>NA</code> for counties outside every
 metro and micro area.</p>
 </div>
@@ -225,8 +322,9 @@ or <code>manifest.csv</code> when you set <code>out_dir</code>) records
 the source and options.</p>
 <p>NCCS updates its files, and the BMF in particular is replaced every
 month. A cached build does not change until you ask:</p>
-<div class="sourceCode" id="cb11"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="fu"><a href="../reference/npc_build_nccs.html">npc_build_nccs</a></span><span class="op">(</span> <span class="fl">2018</span><span class="op">:</span><span class="fl">2019</span>, refresh <span class="op">=</span> <span class="cn">TRUE</span> <span class="op">)</span>   <span class="co"># download again and rebuild</span></span></code></pre></div>
+<div class="sourceCode" id="cb9"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="co"># download again and rebuild</span></span>
+<span><span class="fu"><a href="../reference/npc_build_nccs.html">npc_build_nccs</a></span><span class="op">(</span> <span class="fl">2018</span><span class="op">:</span><span class="fl">2019</span>, refresh <span class="op">=</span> <span class="cn">TRUE</span> <span class="op">)</span></span></code></pre></div>
 <p>A cache folder is a frozen build. Copy it, or build straight into a
 project folder with <code>npc_build_nccs( years, dir = "..." )</code>.
 Then pass the folder as <code>dir</code> to
@@ -245,11 +343,50 @@ county and state names but not FIPS codes.
 <code><a href="../reference/npc_match_county.html">npc_match_county()</a></code> matches them to the counties in
 <code>pop_county</code>, handling parishes, boroughs, census areas and
 independent cities:</p>
-<div class="sourceCode" id="cb12"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="fu"><a href="../reference/npc_match_county.html">npc_match_county</a></span><span class="op">(</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span> <span class="st">"Cook County"</span>, <span class="st">"City of Baltimore"</span>, <span class="st">"Baltimore County"</span>,</span>
-<span>                     <span class="st">"Lafourche Parish"</span>, <span class="st">"Municipality of Anchorage"</span> <span class="op">)</span>,</span>
-<span>                  <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span> <span class="st">"IL"</span>, <span class="st">"MD"</span>, <span class="st">"MD"</span>, <span class="st">"LA"</span>, <span class="st">"AK"</span> <span class="op">)</span> <span class="op">)</span></span>
-<span><span class="co">#&gt; [1] "17031" "24510" "24005" "22057" "02020"</span></span></code></pre></div>
+<div class="sourceCode" id="cb10"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="va">county</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span> <span class="st">"Cook County"</span>,</span>
+<span>             <span class="st">"City of Baltimore"</span>,</span>
+<span>             <span class="st">"Baltimore County"</span>,</span>
+<span>             <span class="st">"Lafourche Parish"</span>,</span>
+<span>             <span class="st">"Municipality of Anchorage"</span> <span class="op">)</span></span>
+<span><span class="va">state</span>  <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span> <span class="st">"IL"</span>, <span class="st">"MD"</span>, <span class="st">"MD"</span>, <span class="st">"LA"</span>, <span class="st">"AK"</span> <span class="op">)</span></span>
+<span></span>
+<span><span class="fu"><a href="https://rdrr.io/r/base/data.frame.html" class="external-link">data.frame</a></span><span class="op">(</span> <span class="va">county</span>, <span class="va">state</span>, fips <span class="op">=</span> <span class="fu"><a href="../reference/npc_match_county.html">npc_match_county</a></span><span class="op">(</span> <span class="va">county</span>, <span class="va">state</span> <span class="op">)</span> <span class="op">)</span> <span class="op">|&gt;</span></span>
+<span>  <span class="fu">knitr</span><span class="fu">::</span><span class="fu"><a href="https://rdrr.io/pkg/knitr/man/kable.html" class="external-link">kable</a></span><span class="op">(</span><span class="op">)</span></span></code></pre></div>
+<table class="table">
+<thead><tr class="header">
+<th align="left">county</th>
+<th align="left">state</th>
+<th align="left">fips</th>
+</tr></thead>
+<tbody>
+<tr class="odd">
+<td align="left">Cook County</td>
+<td align="left">IL</td>
+<td align="left">17031</td>
+</tr>
+<tr class="even">
+<td align="left">City of Baltimore</td>
+<td align="left">MD</td>
+<td align="left">24510</td>
+</tr>
+<tr class="odd">
+<td align="left">Baltimore County</td>
+<td align="left">MD</td>
+<td align="left">24005</td>
+</tr>
+<tr class="even">
+<td align="left">Lafourche Parish</td>
+<td align="left">LA</td>
+<td align="left">22057</td>
+</tr>
+<tr class="odd">
+<td align="left">Municipality of Anchorage</td>
+<td align="left">AK</td>
+<td align="left">02020</td>
+</tr>
+</tbody>
+</table>
 <p>About 0.2% of filers end up without a county, usually because they
 have no usable address.</p>
 <p><strong>Some fields are missing.</strong> The CORE 990combined files
@@ -267,27 +404,127 @@ total liabilities, as in the SOI panel. The net assets line on the
 </h2>
 <p>If you also have the archive, <code><a href="../reference/npc_compare_sources.html">npc_compare_sources()</a></code>
 reads the same years from both and reports where they agree:</p>
+<div class="sourceCode" id="cb11"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="co"># reads both sources for the same years</span></span>
+<span><span class="va">cmp</span> <span class="op">&lt;-</span></span>
+<span>  <span class="fu"><a href="../reference/npc_compare_sources.html">npc_compare_sources</a></span><span class="op">(</span></span>
+<span>    <span class="fl">2018</span><span class="op">:</span><span class="fl">2019</span>,</span>
+<span>    archive_dir <span class="op">=</span> <span class="fu"><a href="../reference/npc_archive_dir.html">npc_archive_dir</a></span><span class="op">(</span><span class="op">)</span>,</span>
+<span>    nccs_dir    <span class="op">=</span> <span class="fu"><a href="../reference/npc_cache_dir.html">npc_cache_dir</a></span><span class="op">(</span><span class="op">)</span></span>
+<span>  <span class="op">)</span></span>
+<span></span>
+<span><span class="co"># organizations and dollar totals, by source</span></span>
+<span><span class="va">vars</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span> <span class="st">"YEAR"</span>, <span class="st">"SOURCE"</span>, <span class="st">"N"</span>, <span class="st">"TOTREV"</span>, <span class="st">"NETASS"</span> <span class="op">)</span></span>
+<span><span class="va">cmp</span><span class="op">$</span><span class="va">totals</span><span class="op">[</span> <span class="va">vars</span> <span class="op">]</span> <span class="op">|&gt;</span> <span class="fu">knitr</span><span class="fu">::</span><span class="fu"><a href="https://rdrr.io/pkg/knitr/man/kable.html" class="external-link">kable</a></span><span class="op">(</span><span class="op">)</span></span></code></pre></div>
+<table class="table">
+<thead><tr class="header">
+<th align="right">YEAR</th>
+<th align="left">SOURCE</th>
+<th align="right">N</th>
+<th align="right">TOTREV</th>
+<th align="right">NETASS</th>
+</tr></thead>
+<tbody>
+<tr class="odd">
+<td align="right">2018</td>
+<td align="left">archive</td>
+<td align="right">398437</td>
+<td align="right">2.388472e+12</td>
+<td align="right">2.877826e+12</td>
+</tr>
+<tr class="even">
+<td align="right">2018</td>
+<td align="left">nccs</td>
+<td align="right">398434</td>
+<td align="right">2.388471e+12</td>
+<td align="right">2.877825e+12</td>
+</tr>
+<tr class="odd">
+<td align="right">2019</td>
+<td align="left">archive</td>
+<td align="right">399848</td>
+<td align="right">2.502469e+12</td>
+<td align="right">3.029709e+12</td>
+</tr>
+<tr class="even">
+<td align="right">2019</td>
+<td align="left">nccs</td>
+<td align="right">399844</td>
+<td align="right">2.502468e+12</td>
+<td align="right">3.029709e+12</td>
+</tr>
+</tbody>
+</table>
+<div class="sourceCode" id="cb12"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="co"># EINs in both sources, and the share of them with the same county and values</span></span>
+<span><span class="va">vars</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span> <span class="st">"YEAR"</span>, <span class="st">"BOTH"</span>, <span class="st">"ARCHIVE_ONLY"</span>, <span class="st">"NCCS_ONLY"</span>,</span>
+<span>           <span class="st">"SAME_COUNTY"</span>, <span class="st">"SAME_TOTREV"</span>, <span class="st">"SAME_NETASS"</span> <span class="op">)</span></span>
+<span><span class="va">cmp</span><span class="op">$</span><span class="va">ein_match</span><span class="op">[</span> <span class="va">vars</span> <span class="op">]</span> <span class="op">|&gt;</span> <span class="fu">knitr</span><span class="fu">::</span><span class="fu"><a href="https://rdrr.io/pkg/knitr/man/kable.html" class="external-link">kable</a></span><span class="op">(</span><span class="op">)</span></span></code></pre></div>
+<table style="width:100%;" class="table">
+<colgroup>
+<col width="7%">
+<col width="10%">
+<col width="17%">
+<col width="14%">
+<col width="16%">
+<col width="16%">
+<col width="16%">
+</colgroup>
+<thead><tr class="header">
+<th align="right">YEAR</th>
+<th align="right">BOTH</th>
+<th align="right">ARCHIVE_ONLY</th>
+<th align="right">NCCS_ONLY</th>
+<th align="right">SAME_COUNTY</th>
+<th align="right">SAME_TOTREV</th>
+<th align="right">SAME_NETASS</th>
+</tr></thead>
+<tbody>
+<tr class="odd">
+<td align="right">2018</td>
+<td align="right">398434</td>
+<td align="right">3</td>
+<td align="right">0</td>
+<td align="right">0.9600780</td>
+<td align="right">1.0000000</td>
+<td align="right">0.9988656</td>
+</tr>
+<tr class="even">
+<td align="right">2019</td>
+<td align="right">399844</td>
+<td align="right">4</td>
+<td align="right">0</td>
+<td align="right">0.9588233</td>
+<td align="right">0.9999975</td>
+<td align="right">0.9991747</td>
+</tr>
+</tbody>
+</table>
 <div class="sourceCode" id="cb13"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="va">cmp</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/npc_compare_sources.html">npc_compare_sources</a></span><span class="op">(</span> <span class="fl">2018</span><span class="op">:</span><span class="fl">2019</span>,</span>
-<span>                            archive_dir <span class="op">=</span> <span class="fu"><a href="../reference/npc_archive_dir.html">npc_archive_dir</a></span><span class="op">(</span><span class="op">)</span>,</span>
-<span>                            nccs_dir    <span class="op">=</span> <span class="fu"><a href="../reference/npc_cache_dir.html">npc_cache_dir</a></span><span class="op">(</span><span class="op">)</span> <span class="op">)</span></span>
-<span><span class="va">cmp</span><span class="op">$</span><span class="va">totals</span><span class="op">[</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span> <span class="st">"YEAR"</span>, <span class="st">"SOURCE"</span>, <span class="st">"N"</span>, <span class="st">"TOTREV"</span>, <span class="st">"NETASS"</span> <span class="op">)</span> <span class="op">]</span></span></code></pre></div>
-<pre><code><span><span class="co">#&gt;   YEAR  SOURCE      N       TOTREV       NETASS</span></span>
-<span><span class="co">#&gt; 1 2018 archive 398437 2.388472e+12 2.877826e+12</span></span>
-<span><span class="co">#&gt; 2 2018    nccs 398434 2.388471e+12 2.877825e+12</span></span>
-<span><span class="co">#&gt; 3 2019 archive 399848 2.502469e+12 3.029709e+12</span></span>
-<span><span class="co">#&gt; 4 2019    nccs 399844 2.502468e+12 3.029709e+12</span></span></code></pre>
-<div class="sourceCode" id="cb15"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="va">cmp</span><span class="op">$</span><span class="va">ein_match</span><span class="op">[</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span> <span class="st">"YEAR"</span>, <span class="st">"BOTH"</span>, <span class="st">"ARCHIVE_ONLY"</span>, <span class="st">"NCCS_ONLY"</span>, <span class="st">"SAME_COUNTY"</span>,</span>
-<span>                  <span class="st">"SAME_TOTREV"</span>, <span class="st">"SAME_NETASS"</span> <span class="op">)</span> <span class="op">]</span></span></code></pre></div>
-<pre><code><span><span class="co">#&gt;   YEAR   BOTH ARCHIVE_ONLY NCCS_ONLY SAME_COUNTY SAME_TOTREV SAME_NETASS</span></span>
-<span><span class="co">#&gt; 1 2018 398434            3         0   0.9600780   1.0000000   0.9988656</span></span>
-<span><span class="co">#&gt; 2 2019 399844            4         0   0.9588233   0.9999975   0.9991747</span></span></code></pre>
-<div class="sourceCode" id="cb17"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="va">cmp</span><span class="op">$</span><span class="va">market_summary</span></span></code></pre></div>
-<pre><code><span><span class="co">#&gt;   YEAR MARKETS     COR_N MEDIAN_ABS_PCT_DIFF</span></span>
-<span><span class="co">#&gt; 1 2018    2392 0.9998691            2.241597</span></span>
-<span><span class="co">#&gt; 2 2019    2397 0.9998682            2.173913</span></span></code></pre>
+<code class="sourceCode R"><span><span class="co"># county markets: correlation of counts, and the median difference in percent</span></span>
+<span><span class="va">cmp</span><span class="op">$</span><span class="va">market_summary</span> <span class="op">|&gt;</span> <span class="fu">knitr</span><span class="fu">::</span><span class="fu"><a href="https://rdrr.io/pkg/knitr/man/kable.html" class="external-link">kable</a></span><span class="op">(</span><span class="op">)</span></span></code></pre></div>
+<table class="table">
+<thead><tr class="header">
+<th align="right">YEAR</th>
+<th align="right">MARKETS</th>
+<th align="right">COR_N</th>
+<th align="right">MEDIAN_ABS_PCT_DIFF</th>
+</tr></thead>
+<tbody>
+<tr class="odd">
+<td align="right">2018</td>
+<td align="right">2392</td>
+<td align="right">0.9998691</td>
+<td align="right">2.241597</td>
+</tr>
+<tr class="even">
+<td align="right">2019</td>
+<td align="right">2397</td>
+<td align="right">0.9998682</td>
+<td align="right">2.173913</td>
+</tr>
+</tbody>
+</table>
 <p>The two sources hold the same 501(c)(3) filers, apart from three or
 four a year, and identical financial values for virtually all of them.
 Organization counts by county correlate at 0.9999. The median county

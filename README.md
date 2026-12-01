@@ -57,10 +57,13 @@ county, subsector and year:
 ``` r
 library( npcompete )
 
-m <- get_all_metrics( npo_panel_sample,
-                      geography  = "COUNTY_FIPS",
-                      population = "POP_COUNTY",
-                      resource   = "TOTREV" )
+m <-
+  get_all_metrics(
+    npo_panel_sample,
+    geography  = "COUNTY_FIPS",
+    population = "POP_COUNTY",
+    resource   = "TOTREV"
+  )
 ```
 
 The result has one row per market. Rows with `SUB = "ALL"` combine every
@@ -88,6 +91,7 @@ names of the NCCS panel (`CENSUS_CBSA_FIPS`, `NTEEV2`, `TOTREV`,
 `TAXYEAR`), and any of them can be changed:
 
 ``` r
+# concentration of net assets instead of revenue
 h <- get_hhi( npo_panel_sample, geography = "COUNTY_FIPS", resource = "NETASS" )
 
 subset( h, YEAR == 2019 & GEO == "50007" ) |>
@@ -172,10 +176,16 @@ assets](https://github.com/Nonprofit-Open-Data-Collective/npcompete/releases).
 `npc_load_metrics()` downloads one and caches it:
 
 ``` r
+# downloads the table once, then reads it from the cache
 m <- npc_load_metrics( universe = "filers", geo = "cbsa", resource = "TOTREV" )
-subset( m, GEO == "35620" & SUB == "ALL", c( YEAR, N, HHI, ENTRY_RATE, EXIT_RATE ) )
 
-npc_metric_vintages()   # published versions, newest first
+# New York metro, all subsectors
+vars <- c( "YEAR", "N", "HHI", "ENTRY_RATE", "EXIT_RATE" )
+subset( m, GEO == "35620" & SUB == "ALL", vars ) |>
+  knitr::kable( digits = 3, row.names = FALSE )
+
+# published versions, newest first
+npc_metric_vintages()
 ```
 
 They replace the 1990-2019 `data-share/np-compete.csv` of the first
@@ -201,9 +211,12 @@ npc_build_archive( "SOI-PANEL-SAMPLE-FRAME-COLUMNS-AUGMENTED-W-POP.CSV" )
 npc_archive_info()
 
 # every metric for every CBSA and county, 2012-2022, in one long table
-m <- npc_build_metrics( 2012:2022,
-                        geo       = c( "cbsa", "county" ),
-                        resources = c( "TOTREV", "TOTEXP", "NETASS" ) )
+m <-
+  npc_build_metrics(
+    2012:2022,
+    geo       = c( "cbsa", "county" ),
+    resources = c( "TOTREV", "TOTEXP", "NETASS" )
+  )
 
 # or the wide tables, written to disk with a manifest of the build
 npc_build_metrics( 2012:2022, format = "wide", out_dir = "metrics" )
@@ -228,7 +241,8 @@ m <- npc_build_metrics( 2015:2022, geo = "cbsa", source = "nccs" )
 
 # or build the organization table first and inspect it
 npc_build_nccs( 2015:2022 )
-npc_archive_info( npc_cache_dir() )   # rows per year, files and BMF used
+# rows per year, and the CORE files and BMF used
+npc_archive_info( npc_cache_dir() )
 ```
 
 For 2018 and 2019, live builds hold the same 501(c)(3) filers as the SOI
@@ -249,9 +263,16 @@ market, and, for the registered universe, graduation and downgrade rates
 between grassroots and filer status.
 
 ``` r
-npc_build_metrics( 2015:2021, geo = "cbsa", universe = "registered", source = "nccs",
-                   metrics = c( "DENSITY_PER_100K", "GRASSROOTS_SHARE",
-                                "ENTRY_RATE", "EXIT_RATE", "GRADUATION_RATE" ) )
+metrics <- c( "DENSITY_PER_100K", "GRASSROOTS_SHARE",
+              "ENTRY_RATE", "EXIT_RATE", "GRADUATION_RATE" )
+
+npc_build_metrics(
+  2015:2021,
+  geo      = "cbsa",
+  universe = "registered",
+  source   = "nccs",
+  metrics  = metrics
+)
 ```
 
 The article [Universes, entries and
@@ -267,11 +288,14 @@ subsectors, and download the table. It needs the **shiny** and **bslib**
 packages.
 
 ``` r
-npc_dashboard()                       # bundled 2019 CBSA metrics
+# the bundled 2019 CBSA metrics
+npc_dashboard()
 
+# your own builds; combining universes adds a universe toggle
 f <- npc_build_metrics( 2015:2021, source = "nccs", metrics = "all", resources = "TOTREV" )
 r <- npc_build_metrics( 2015:2021, source = "nccs", metrics = "all", universe = "registered" )
-npc_dashboard( rbind( f, r ) )        # with a universe toggle
+
+npc_dashboard( rbind( f, r ) )
 ```
 
 ## Status

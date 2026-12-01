@@ -35,7 +35,8 @@ US 501(c)(3) organizations, built from NCCS data.
 library( npcompete )
 library( ggplot2 )
 
-dd <- readRDS( "dynamics-data.rds" )   # built by data-raw/create-dynamics-vignette-data.R
+# precomputed tables, built by data-raw/create-dynamics-vignette-data.R
+dd <- readRDS( "dynamics-data.rds" )
 ```
 
 The numbers below come from live NCCS builds (`source = "nccs"`). The
@@ -152,18 +153,38 @@ throughout, *b* leaves after 2019, *c* enters in 2020, and *d* misses
 2019.
 
 ```{r}
-toy <- data.frame(
-  EIN2 = c( "a", "a", "a", "a", "b", "b", "c", "c", "d", "d", "d" ),
-  GEO  = "X", SUB = "ART",
-  YEAR = c( 2018:2021, 2018, 2019, 2020, 2021, 2018, 2020, 2021 ) )
+EIN2 <- c( "a", "a", "a", "a",   "b", "b",   "c", "c",   "d", "d", "d" )
+YEAR <- c( 2018:2021,           2018:2019,  2020:2021,  2018, 2020, 2021 )
 
-two <- get_dynamics( toy, geography = "GEO", subsector = "SUB", year = "YEAR",
-                     absent_years = 2 )
-one <- get_dynamics( toy, geography = "GEO", subsector = "SUB", year = "YEAR",
-                     absent_years = 1 )
+toy <- data.frame( EIN2, GEO = "X", SUB = "ART", YEAR )
+
+two <-
+  get_dynamics(
+    toy,
+    geography    = "GEO",
+    subsector    = "SUB",
+    year         = "YEAR",
+    absent_years = 2
+  )
+
+one <-
+  get_dynamics(
+    toy,
+    geography    = "GEO",
+    subsector    = "SUB",
+    year         = "YEAR",
+    absent_years = 1
+  )
+
 cols <- c( "YEAR", "N_PREV", "ENTRIES", "EXITS", "ENTRY_RATE", "EXIT_RATE" )
-subset( two, GEO == "X" & SUB == "ALL" )[ cols ]
-subset( one, GEO == "X" & SUB == "ALL" )[ cols ]
+
+# absent_years = 2: d's missing year is filled
+subset( two, GEO == "X" & SUB == "ALL" )[ cols ] |>
+  knitr::kable( digits = 3, row.names = FALSE )
+
+# absent_years = 1: d exits and re-enters
+subset( one, GEO == "X" & SUB == "ALL" )[ cols ] |>
+  knitr::kable( digits = 3, row.names = FALSE )
 ```
 
 With `absent_years = 2`, *d*'s missing year is filled and the only events
@@ -213,14 +234,27 @@ Dynamics metrics are not in `metrics = "default"`, because they read
 extra years. Name them, or use `metrics = "all"`:
 
 ```{r, eval = FALSE}
-npc_build_metrics( 2013:2021, geo = "cbsa", source = "nccs",
-                   metrics = c( "ENTRY_RATE", "EXIT_RATE", "NET_GROWTH",
-                                "CHURN_RATE" ) )
+# filers: entry and exit from filing
+filer_metrics <- c( "ENTRY_RATE", "EXIT_RATE", "NET_GROWTH", "CHURN_RATE" )
 
-npc_build_metrics( 2011:2022, geo = "county", source = "nccs",
-                   universe = "registered",
-                   metrics = c( "EXIT_RATE", "GRADUATION_RATE", "DOWNGRADE_RATE" ),
-                   drop_ppa_revocations = TRUE )
+npc_build_metrics(
+  2013:2021,
+  geo     = "cbsa",
+  source  = "nccs",
+  metrics = filer_metrics
+)
+
+# registered: registry exits without the 2010-2012 mass revocations
+reg_metrics <- c( "EXIT_RATE", "GRADUATION_RATE", "DOWNGRADE_RATE" )
+
+npc_build_metrics(
+  2011:2022,
+  geo                  = "county",
+  source               = "nccs",
+  universe             = "registered",
+  metrics              = reg_metrics,
+  drop_ppa_revocations = TRUE
+)
 ```
 
 # Part 2: Patterns
@@ -252,7 +286,7 @@ ggplot( long, aes( YEAR, RATE, colour = SERIES ) ) +
 ```
 
 ```{r}
-knitr::kable( data.frame(
+tab <- data.frame(
   Year         = fn$YEAR,
   Filers       = format( fn$N, big.mark = "," ),
   Entries      = format( fn$ENTRIES, big.mark = "," ),
@@ -260,7 +294,10 @@ knitr::kable( data.frame(
   `Entry rate` = sprintf( "%.1f%%", 100 * fn$ENTRY_RATE ),
   `Exit rate`  = sprintf( "%.1f%%", 100 * fn$EXIT_RATE ),
   `Net growth` = sprintf( "%+.1f%%", 100 * fn$NET_GROWTH ),
-  check.names = FALSE ) )
+  check.names  = FALSE
+)
+
+knitr::kable( tab )
 ```
 
 - **Churn is about 12–14% a year**, while the number of filers grows by
@@ -282,7 +319,9 @@ results below show.
 ```{r}
 fs <- dd$filers_subsector
 fs <- fs[ fs$YEAR %in% 2014:2020 & fs$SUB != "UNK", ]
-sub <- aggregate( cbind( ENTRY_RATE, EXIT_RATE, N ) ~ SUB, data = fs, FUN = mean )
+
+# average annual rates per subsector
+sub     <- aggregate( cbind( ENTRY_RATE, EXIT_RATE, N ) ~ SUB, data = fs, FUN = mean )
 sub$SUB <- reorder( sub$SUB, sub$ENTRY_RATE )
 
 ggplot( sub ) +
@@ -312,11 +351,20 @@ ggplot( sub ) +
 
 ```{r}
 cb <- dd$filers_cbsa
-cb <- cb[ cb$YEAR %in% 2014:2020 & !is.na( cb$POP ) & !is.na( cb$EXIT_RATE ), ]
-metro <- aggregate( cbind( ENTRY_RATE, EXIT_RATE, NET_GROWTH, N, POP ) ~ GEO,
-                    data = cb, FUN = mean )
-metro$SIZE <- cut( metro$POP, c( 0, 1e5, 5e5, 2e6, Inf ),
-                   labels = c( "Under 100k", "100k-500k", "500k-2M", "2M+" ) )
+keep <- cb$YEAR %in% 2014:2020 & !is.na( cb$POP ) & !is.na( cb$EXIT_RATE )
+cb   <- cb[ keep, ]
+
+# average annual rates per metro, 2014-2020
+metro <-
+  aggregate(
+    cbind( ENTRY_RATE, EXIT_RATE, NET_GROWTH, N, POP ) ~ GEO,
+    data = cb,
+    FUN  = mean
+  )
+
+breaks     <- c( 0, 1e5, 5e5, 2e6, Inf )
+sizes      <- c( "Under 100k", "100k-500k", "500k-2M", "2M+" )
+metro$SIZE <- cut( metro$POP, breaks, labels = sizes )
 
 ggplot( metro, aes( EXIT_RATE, ENTRY_RATE ) ) +
   geom_abline( slope = 1, intercept = 0, colour = "grey60", linetype = 2 ) +
@@ -324,22 +372,36 @@ ggplot( metro, aes( EXIT_RATE, ENTRY_RATE ) ) +
   scale_x_continuous( labels = scales::label_percent( accuracy = 1 ) ) +
   scale_y_continuous( labels = scales::label_percent( accuracy = 1 ) ) +
   scale_size_area( max_size = 8, guide = "none" ) +
-  labs( x = "Exit rate", y = "Entry rate", colour = "Metro population",
-        title = "Average entry and exit rates of filers, 2014-2020, by metro",
-        subtitle = "Points above the dashed line are metros where the filer count grew" ) +
+  labs(
+    x        = "Exit rate",
+    y        = "Entry rate",
+    colour   = "Metro population",
+    title    = "Average entry and exit rates of filers, 2014-2020, by metro",
+    subtitle = "Points above the dashed line are metros where the filer count grew"
+  ) +
   theme_minimal()
 ```
 
 ```{r}
-by_size <- aggregate( cbind( ENTRY_RATE, EXIT_RATE, NET_GROWTH ) ~ SIZE,
-                      data = metro, FUN = stats::median )
+# median metro in each size class
+by_size <-
+  aggregate(
+    cbind( ENTRY_RATE, EXIT_RATE, NET_GROWTH ) ~ SIZE,
+    data = metro,
+    FUN  = stats::median
+  )
 by_size$METROS <- as.vector( table( metro$SIZE ) )
-knitr::kable( data.frame(
-  `Metro population` = by_size$SIZE, Metros = by_size$METROS,
+
+tab <- data.frame(
+  `Metro population`  = by_size$SIZE,
+  Metros              = by_size$METROS,
   `Median entry rate` = sprintf( "%.1f%%", 100 * by_size$ENTRY_RATE ),
   `Median exit rate`  = sprintf( "%.1f%%", 100 * by_size$EXIT_RATE ),
   `Median net growth` = sprintf( "%+.2f%%", 100 * by_size$NET_GROWTH ),
-  check.names = FALSE ) )
+  check.names         = FALSE
+)
+
+knitr::kable( tab )
 ```
 
 - **Larger metros churn more.** In the median metro of 2 million or more,
@@ -365,12 +427,18 @@ fewer than a third of registered 501(c)(3)s.
 ```{r}
 rc <- dd$registered_counts
 rc <- rc[ rc$YEAR >= 2012, ]
+
+# one row per year and filer type
+YEAR <- rc$YEAR
 comp <- rbind(
-  data.frame( YEAR = rc$YEAR, N = rc$N_990 + rc$N_990EZ, TYPE = "990 / 990-EZ" ),
-  data.frame( YEAR = rc$YEAR, N = rc$N_990PF,            TYPE = "990-PF" ),
-  data.frame( YEAR = rc$YEAR, N = rc$N_990N,             TYPE = "990-N" ),
-  data.frame( YEAR = rc$YEAR, N = rc$N_NONFILER,         TYPE = "Non-filer" ) )
-comp$TYPE <- factor( comp$TYPE, c( "Non-filer", "990-N", "990-PF", "990 / 990-EZ" ) )
+  data.frame( YEAR, N = rc$N_990 + rc$N_990EZ, TYPE = "990 / 990-EZ" ),
+  data.frame( YEAR, N = rc$N_990PF,            TYPE = "990-PF" ),
+  data.frame( YEAR, N = rc$N_990N,             TYPE = "990-N" ),
+  data.frame( YEAR, N = rc$N_NONFILER,         TYPE = "Non-filer" )
+)
+
+types     <- c( "Non-filer", "990-N", "990-PF", "990 / 990-EZ" )
+comp$TYPE <- factor( comp$TYPE, types )
 
 ggplot( comp, aes( YEAR, N, fill = TYPE ) ) +
   geom_area( alpha = 0.85 ) +
@@ -404,8 +472,12 @@ ggplot( ex, aes( YEAR, RATE, colour = SERIES ) ) +
   scale_y_continuous( labels = scales::label_percent( accuracy = 1 ),
                       limits = c( 0, NA ) ) +
   scale_x_continuous( breaks = rn$YEAR ) +
-  labs( x = "Tax year", y = "Share of the prior year's registered organizations",
-        colour = NULL, title = "Exits from the IRS registry, 501(c)(3)s" ) +
+  labs(
+    x      = "Tax year",
+    y      = "Share of the prior year's registered organizations",
+    colour = NULL,
+    title  = "Exits from the IRS registry, 501(c)(3)s"
+  ) +
   theme_minimal() + theme( legend.position = "top" )
 ```
 
@@ -440,8 +512,12 @@ ggplot( gd[ gd$YEAR >= 2013, ], aes( YEAR, RATE, colour = SERIES ) ) +
   scale_y_continuous( labels = scales::label_percent( accuracy = 1 ),
                       limits = c( 0, NA ) ) +
   scale_x_continuous( breaks = 2013:2022 ) +
-  labs( x = "Tax year", y = "Share of the group in the prior year", colour = NULL,
-        title = "Moves between grassroots and filer status, 501(c)(3)s" ) +
+  labs(
+    x      = "Tax year",
+    y      = "Share of the group in the prior year",
+    colour = NULL,
+    title  = "Moves between grassroots and filer status, 501(c)(3)s"
+  ) +
   theme_minimal() + theme( legend.position = "top" )
 ```
 
@@ -463,18 +539,29 @@ grassroots organizations, and then "graduate" when they reappear in 2012.
 
 ```{r}
 rs <- dd$registered_subsector
-rs <- rs[ rs$YEAR %in% c( 2013:2016, 2019:2022 ) & !rs$SUB %in% c( "UNK", "UNU" ), ]
-rsub <- aggregate( cbind( ENTRY_RATE, EXIT_RATE, GRADUATION_RATE, DOWNGRADE_RATE ) ~ SUB,
-                   data = rs, FUN = mean )
+# leave out the BMF gap years and the unclassified groups
+keep <- rs$YEAR %in% c( 2013:2016, 2019:2022 ) & !rs$SUB %in% c( "UNK", "UNU" )
+rs   <- rs[ keep, ]
+
+rsub <-
+  aggregate(
+    cbind( ENTRY_RATE, EXIT_RATE, GRADUATION_RATE, DOWNGRADE_RATE ) ~ SUB,
+    data = rs,
+    FUN  = mean
+  )
 rsub <- rsub[ order( -rsub$EXIT_RATE ), ]
-knitr::kable( data.frame(
+
+tab <- data.frame(
   Subsector         = rsub$SUB,
   `Entry rate`      = sprintf( "%.1f%%", 100 * rsub$ENTRY_RATE ),
   `Exit rate`       = sprintf( "%.1f%%", 100 * rsub$EXIT_RATE ),
   `Graduation rate` = sprintf( "%.1f%%", 100 * rsub$GRADUATION_RATE ),
   `Downgrade rate`  = sprintf( "%.1f%%", 100 * rsub$DOWNGRADE_RATE ),
-  check.names = FALSE ),
-  caption = "Registered 501(c)(3)s, average of 2013-2016 and 2019-2022 (BMF gap years left out)" )
+  check.names       = FALSE
+)
+
+caption <- "Registered 501(c)(3)s, average of 2013-2016 and 2019-2022 (BMF gap years left out)"
+knitr::kable( tab, caption = caption )
 ```
 
 - **Hospitals and universities rarely start filing or stop.** Their

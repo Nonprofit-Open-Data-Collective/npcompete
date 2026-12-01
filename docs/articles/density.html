@@ -134,13 +134,17 @@ from 2015 to 2019, one row per organization-year, with county and metro
 populations merged on. Here the market is the county.</p>
 <div class="sourceCode" id="cb2"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="co"># with only 14 counties, a few thin subsector models do not converge</span></span>
-<span><span class="va">d</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/get_scale_free_density.html">get_scale_free_density</a></span><span class="op">(</span> <span class="va">npo_panel_sample</span>,</span>
-<span>                             geography  <span class="op">=</span> <span class="st">"COUNTY_FIPS"</span>,</span>
-<span>                             population <span class="op">=</span> <span class="st">"POP_COUNTY"</span> <span class="op">)</span></span>
+<span><span class="va">d</span> <span class="op">&lt;-</span></span>
+<span>  <span class="fu"><a href="../reference/get_scale_free_density.html">get_scale_free_density</a></span><span class="op">(</span></span>
+<span>    <span class="va">npo_panel_sample</span>,</span>
+<span>    geography  <span class="op">=</span> <span class="st">"COUNTY_FIPS"</span>,</span>
+<span>    population <span class="op">=</span> <span class="st">"POP_COUNTY"</span></span>
+<span>  <span class="op">)</span></span>
 <span></span>
 <span><span class="va">vars</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span> <span class="st">"GEO"</span>, <span class="st">"POP"</span>, <span class="st">"N"</span>, <span class="st">"EXPECTED_N"</span>, <span class="st">"DENSITY_PCTL_N"</span>, <span class="st">"DENSITY_PCTL_R"</span> <span class="op">)</span></span>
 <span><span class="va">vt19</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/subset.html" class="external-link">subset</a></span><span class="op">(</span> <span class="va">d</span>, <span class="va">YEAR</span> <span class="op">==</span> <span class="fl">2019</span> <span class="op">&amp;</span> <span class="va">SUB</span> <span class="op">==</span> <span class="st">"ALL"</span> <span class="op">&amp;</span> <span class="va">GEO</span> <span class="op">!=</span> <span class="st">"ALL"</span>, <span class="va">vars</span> <span class="op">)</span></span>
-<span><span class="va">vt19</span><span class="op">[</span> <span class="fu"><a href="https://rdrr.io/r/base/order.html" class="external-link">order</a></span><span class="op">(</span> <span class="va">vt19</span><span class="op">$</span><span class="va">DENSITY_PCTL_N</span> <span class="op">)</span>, <span class="op">]</span> <span class="op">|&gt;</span> <span class="fu">knitr</span><span class="fu">::</span><span class="fu"><a href="https://rdrr.io/pkg/knitr/man/kable.html" class="external-link">kable</a></span><span class="op">(</span> digits <span class="op">=</span> <span class="fl">2</span>, row.names <span class="op">=</span> <span class="cn">FALSE</span> <span class="op">)</span></span></code></pre></div>
+<span><span class="va">vt19</span><span class="op">[</span> <span class="fu"><a href="https://rdrr.io/r/base/order.html" class="external-link">order</a></span><span class="op">(</span> <span class="va">vt19</span><span class="op">$</span><span class="va">DENSITY_PCTL_N</span> <span class="op">)</span>, <span class="op">]</span> <span class="op">|&gt;</span></span>
+<span>  <span class="fu">knitr</span><span class="fu">::</span><span class="fu"><a href="https://rdrr.io/pkg/knitr/man/kable.html" class="external-link">kable</a></span><span class="op">(</span> digits <span class="op">=</span> <span class="fl">2</span>, row.names <span class="op">=</span> <span class="cn">FALSE</span> <span class="op">)</span></span></code></pre></div>
 <table class="table">
 <thead><tr class="header">
 <th align="left">GEO</th>
@@ -272,7 +276,9 @@ in the list columns <code>model_n</code> and <code>model_r</code>; the
 slope on log population is the scaling exponent
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>b</mi><annotation encoding="application/x-tex">b</annotation></semantics></math>:</p>
 <div class="sourceCode" id="cb3"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="va">m_all</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/subset.html" class="external-link">subset</a></span><span class="op">(</span> <span class="va">d</span>, <span class="va">YEAR</span> <span class="op">==</span> <span class="fl">2019</span> <span class="op">&amp;</span> <span class="va">SUB</span> <span class="op">==</span> <span class="st">"ALL"</span> <span class="op">&amp;</span> <span class="va">GEO</span> <span class="op">!=</span> <span class="st">"ALL"</span> <span class="op">)</span><span class="op">$</span><span class="va">model_n</span><span class="op">[[</span> <span class="fl">1</span> <span class="op">]</span><span class="op">]</span></span>
+<code class="sourceCode R"><span><span class="co"># every row of a subsector-year shares one fitted model</span></span>
+<span><span class="va">vt_all</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/subset.html" class="external-link">subset</a></span><span class="op">(</span> <span class="va">d</span>, <span class="va">YEAR</span> <span class="op">==</span> <span class="fl">2019</span> <span class="op">&amp;</span> <span class="va">SUB</span> <span class="op">==</span> <span class="st">"ALL"</span> <span class="op">&amp;</span> <span class="va">GEO</span> <span class="op">!=</span> <span class="st">"ALL"</span> <span class="op">)</span></span>
+<span><span class="va">m_all</span>  <span class="op">&lt;-</span> <span class="va">vt_all</span><span class="op">$</span><span class="va">model_n</span><span class="op">[[</span> <span class="fl">1</span> <span class="op">]</span><span class="op">]</span></span>
 <span><span class="fu"><a href="https://rdrr.io/r/stats/coef.html" class="external-link">coef</a></span><span class="op">(</span> <span class="va">m_all</span> <span class="op">)</span></span>
 <span><span class="co">#&gt; (Intercept)     LOG_POP </span></span>
 <span><span class="co">#&gt;   -7.296217    1.136067</span></span></code></pre></div>

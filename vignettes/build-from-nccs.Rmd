@@ -63,18 +63,23 @@ options( npcompete.cache_dir = "D:/data/npcompete-nccs" )
 cache yet, then computes the metrics:
 
 ```{r, eval = FALSE}
-m <- npc_build_metrics( 2018:2019, geo = "cbsa",
-                        resources = c( "TOTREV", "NETASS" ),
-                        source = "nccs" )
+# downloads and caches the years it needs on the first run (a few minutes)
+m <-
+  npc_build_metrics(
+    2018:2019,
+    geo       = "cbsa",
+    resources = c( "TOTREV", "NETASS" ),
+    source    = "nccs"
+  )
 ```
 
 ```
 #> Building tax year(s) 2018, 2019 from NCCS downloads into D:/data/npcompete-nccs ...
-#> Downloading https://nccsdata.s3.us-east-1.amazonaws.com/geocoding/unified-bmf/latest/bmf_unified_geocoded.parquet ...
+#> Downloading .../geocoding/unified-bmf/latest/bmf_unified_geocoded.parquet ...
 #> Reading the unified BMF ...
-#> Downloading https://nccsdata.s3.us-east-1.amazonaws.com/processed_merged/core/2018/990combined/core_2018_990combined.parquet ...
-#> Downloading https://nccsdata.s3.us-east-1.amazonaws.com/processed_merged/core/2019/990combined/core_2019_990combined.parquet ...
-#> Downloading https://nccsdata.s3.us-east-1.amazonaws.com/processed_merged/core/2020/990combined/core_2020_990combined.parquet ...
+#> Downloading .../processed_merged/core/2018/990combined/core_2018_990combined.parquet ...
+#> Downloading .../processed_merged/core/2019/990combined/core_2019_990combined.parquet ...
+#> Downloading .../processed_merged/core/2020/990combined/core_2020_990combined.parquet ...
 #> Harmonizing 1,580,115 CORE rows ...
 #> Done: 1,047,660 rows for tax years 2018-2019.
 #> Reading 2 year(s) from the NCCS build ...
@@ -82,8 +87,9 @@ m <- npc_build_metrics( 2018:2019, geo = "cbsa",
 #> Building cbsa metrics for NETASS ...
 ```
 
-The first run downloads about 0.8 GB and takes a few minutes. Later runs
-for the same years read only the cache.
+The downloads come from `https://nccsdata.s3.us-east-1.amazonaws.com`. The
+first run downloads about 0.8 GB and takes a few minutes. Later runs for
+the same years read only the cache.
 
 ## Or build the organization table first
 
@@ -100,33 +106,33 @@ and `npc_get_orgs()` work on it. Its year counts also record the CORE files
 and the BMF version used for each tax year:
 
 ```{r, eval = FALSE}
-npc_archive_info( npc_cache_dir() )$year_counts
+info <- npc_archive_info( npc_cache_dir() )
+info$year_counts |> knitr::kable()
 ```
 
-```
-#>   YEAR      N SHARE_OF_MEDIAN INCOMPLETE
-#> 1 2018 524647           1.002      FALSE
-#> 2 2019 523013           0.998      FALSE
-```
+| YEAR |      N | SHARE_OF_MEDIAN | INCOMPLETE |
+|-----:|-------:|----------------:|:-----------|
+| 2018 | 524647 |           1.002 | FALSE      |
+| 2019 | 523013 |           0.998 | FALSE      |
 
 These counts include every subsection. `npc_get_orgs()` keeps 501(c)(3)
 organizations by default:
 
 ```{r, eval = FALSE}
 orgs <- npc_get_orgs( 2019, source = "nccs" )
-head( orgs[ c( "EIN2", "YEAR", "COUNTY_FIPS", "CBSA_FIPS", "NTEEV2",
-               "FILER_TYPE", "TOTREV" ) ] )
+
+vars <- c( "EIN2", "YEAR", "COUNTY_FIPS", "CBSA_FIPS", "NTEEV2", "FILER_TYPE", "TOTREV" )
+head( orgs[ vars ] ) |> knitr::kable()
 ```
 
-```
-#>             EIN2 YEAR COUNTY_FIPS CBSA_FIPS     NTEEV2 FILER_TYPE   TOTREV
-#> 1 EIN-01-0011694 2019       25009     14460 PSB-S00-NS      990EZ     8332
-#> 2 EIN-01-0015091 2019       34027     35620 HMS-N64-RG      990EZ   113339
-#> 3 EIN-01-0017496 2019       23031     38860 UNU-Z99-RG      990EZ   152931
-#> 4 EIN-01-0024645 2019       23019     12620 ART-A69-RG        990  1084597
-#> 5 EIN-01-0032215 2019       23015      <NA> UNU-Z99-RG        990     1405
-#> 6 EIN-01-0130427 2019       23005     38860 HOS-E22-RG        990 49375323
-```
+| EIN2           | YEAR | COUNTY_FIPS | CBSA_FIPS | NTEEV2     | FILER_TYPE |   TOTREV |
+|:---------------|-----:|:------------|:----------|:-----------|:-----------|---------:|
+| EIN-01-0011694 | 2019 | 25009       | 14460     | PSB-S00-NS | 990EZ      |     8332 |
+| EIN-01-0015091 | 2019 | 34027       | 35620     | HMS-N64-RG | 990EZ      |   113339 |
+| EIN-01-0017496 | 2019 | 23031       | 38860     | UNU-Z99-RG | 990EZ      |   152931 |
+| EIN-01-0024645 | 2019 | 23019       | 12620     | ART-A69-RG | 990        |  1084597 |
+| EIN-01-0032215 | 2019 | 23015       | NA        | UNU-Z99-RG | 990        |     1405 |
+| EIN-01-0130427 | 2019 | 23005       | 38860     | HOS-E22-RG | 990        | 49375323 |
 
 `CBSA_FIPS` is `NA` for counties outside every metro and micro area.
 
@@ -142,7 +148,8 @@ NCCS updates its files, and the BMF in particular is replaced every month.
 A cached build does not change until you ask:
 
 ```{r, eval = FALSE}
-npc_build_nccs( 2018:2019, refresh = TRUE )   # download again and rebuild
+# download again and rebuild
+npc_build_nccs( 2018:2019, refresh = TRUE )
 ```
 
 A cache folder is a frozen build. Copy it, or build straight into a
@@ -162,9 +169,15 @@ counties in `pop_county`, handling parishes, boroughs, census areas and
 independent cities:
 
 ```{r}
-npc_match_county( c( "Cook County", "City of Baltimore", "Baltimore County",
-                     "Lafourche Parish", "Municipality of Anchorage" ),
-                  c( "IL", "MD", "MD", "LA", "AK" ) )
+county <- c( "Cook County",
+             "City of Baltimore",
+             "Baltimore County",
+             "Lafourche Parish",
+             "Municipality of Anchorage" )
+state  <- c( "IL", "MD", "MD", "LA", "AK" )
+
+data.frame( county, state, fips = npc_match_county( county, state ) ) |>
+  knitr::kable()
 ```
 
 About 0.2% of filers end up without a county, usually because they have no
@@ -186,40 +199,47 @@ If you also have the archive, `npc_compare_sources()` reads the same years
 from both and reports where they agree:
 
 ```{r, eval = FALSE}
-cmp <- npc_compare_sources( 2018:2019,
-                            archive_dir = npc_archive_dir(),
-                            nccs_dir    = npc_cache_dir() )
-cmp$totals[ c( "YEAR", "SOURCE", "N", "TOTREV", "NETASS" ) ]
+# reads both sources for the same years
+cmp <-
+  npc_compare_sources(
+    2018:2019,
+    archive_dir = npc_archive_dir(),
+    nccs_dir    = npc_cache_dir()
+  )
+
+# organizations and dollar totals, by source
+vars <- c( "YEAR", "SOURCE", "N", "TOTREV", "NETASS" )
+cmp$totals[ vars ] |> knitr::kable()
 ```
 
-```
-#>   YEAR  SOURCE      N       TOTREV       NETASS
-#> 1 2018 archive 398437 2.388472e+12 2.877826e+12
-#> 2 2018    nccs 398434 2.388471e+12 2.877825e+12
-#> 3 2019 archive 399848 2.502469e+12 3.029709e+12
-#> 4 2019    nccs 399844 2.502468e+12 3.029709e+12
-```
-
-```{r, eval = FALSE}
-cmp$ein_match[ c( "YEAR", "BOTH", "ARCHIVE_ONLY", "NCCS_ONLY", "SAME_COUNTY",
-                  "SAME_TOTREV", "SAME_NETASS" ) ]
-```
-
-```
-#>   YEAR   BOTH ARCHIVE_ONLY NCCS_ONLY SAME_COUNTY SAME_TOTREV SAME_NETASS
-#> 1 2018 398434            3         0   0.9600780   1.0000000   0.9988656
-#> 2 2019 399844            4         0   0.9588233   0.9999975   0.9991747
-```
+| YEAR | SOURCE  |      N |       TOTREV |       NETASS |
+|-----:|:--------|-------:|-------------:|-------------:|
+| 2018 | archive | 398437 | 2.388472e+12 | 2.877826e+12 |
+| 2018 | nccs    | 398434 | 2.388471e+12 | 2.877825e+12 |
+| 2019 | archive | 399848 | 2.502469e+12 | 3.029709e+12 |
+| 2019 | nccs    | 399844 | 2.502468e+12 | 3.029709e+12 |
 
 ```{r, eval = FALSE}
-cmp$market_summary
+# EINs in both sources, and the share of them with the same county and values
+vars <- c( "YEAR", "BOTH", "ARCHIVE_ONLY", "NCCS_ONLY",
+           "SAME_COUNTY", "SAME_TOTREV", "SAME_NETASS" )
+cmp$ein_match[ vars ] |> knitr::kable()
 ```
 
+| YEAR |   BOTH | ARCHIVE_ONLY | NCCS_ONLY | SAME_COUNTY | SAME_TOTREV | SAME_NETASS |
+|-----:|-------:|-------------:|----------:|------------:|------------:|------------:|
+| 2018 | 398434 |            3 |         0 |   0.9600780 |   1.0000000 |   0.9988656 |
+| 2019 | 399844 |            4 |         0 |   0.9588233 |   0.9999975 |   0.9991747 |
+
+```{r, eval = FALSE}
+# county markets: correlation of counts, and the median difference in percent
+cmp$market_summary |> knitr::kable()
 ```
-#>   YEAR MARKETS     COR_N MEDIAN_ABS_PCT_DIFF
-#> 1 2018    2392 0.9998691            2.241597
-#> 2 2019    2397 0.9998682            2.173913
-```
+
+| YEAR | MARKETS |     COR_N | MEDIAN_ABS_PCT_DIFF |
+|-----:|--------:|----------:|--------------------:|
+| 2018 |    2392 | 0.9998691 |            2.241597 |
+| 2019 |    2397 | 0.9998682 |            2.173913 |
 
 The two sources hold the same 501(c)(3) filers, apart from three or four a
 year, and identical financial values for virtually all of them.

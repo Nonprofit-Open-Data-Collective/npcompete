@@ -59,13 +59,17 @@ Here the market is the county.
 
 ```{r, warning = FALSE}
 # with only 14 counties, a few thin subsector models do not converge
-d <- get_scale_free_density( npo_panel_sample,
-                             geography  = "COUNTY_FIPS",
-                             population = "POP_COUNTY" )
+d <-
+  get_scale_free_density(
+    npo_panel_sample,
+    geography  = "COUNTY_FIPS",
+    population = "POP_COUNTY"
+  )
 
 vars <- c( "GEO", "POP", "N", "EXPECTED_N", "DENSITY_PCTL_N", "DENSITY_PCTL_R" )
 vt19 <- subset( d, YEAR == 2019 & SUB == "ALL" & GEO != "ALL", vars )
-vt19[ order( vt19$DENSITY_PCTL_N ), ] |> knitr::kable( digits = 2, row.names = FALSE )
+vt19[ order( vt19$DENSITY_PCTL_N ), ] |>
+  knitr::kable( digits = 2, row.names = FALSE )
 ```
 
 Every market in the population frame appears in every subsector, with
@@ -75,7 +79,9 @@ columns `model_n` and `model_r`; the slope on log population is the scaling
 exponent $b$:
 
 ```{r}
-m_all <- subset( d, YEAR == 2019 & SUB == "ALL" & GEO != "ALL" )$model_n[[ 1 ]]
+# every row of a subsector-year shares one fitted model
+vt_all <- subset( d, YEAR == 2019 & SUB == "ALL" & GEO != "ALL" )
+m_all  <- vt_all$model_n[[ 1 ]]
 coef( m_all )
 ```
 
