@@ -14,6 +14,8 @@ Metrics that need financial data are limited to filers.
 
 *Written 2026-11-24 from a read of the repo at commit `a0a2beb`.*
 
+> **Status (2026-11-30):** Phases 0–6 and the published tables are done and merged to `main` (commit `0059205`). The next phase, built from what is left of this plan and from what the paper needs, is "Phase 8: Next" at the end of this file. Sections 1–2 describe the starting point and the design, and are kept as a record.
+
 ---
 
 ## 1. Where the package stands today
@@ -319,13 +321,15 @@ Remaining: small-org density for the registered universe. The versioned output t
 
 ---
 
-## 4. Open questions (need answers before Phases 4–5)
+## 4. Open questions (all resolved)
 
-1. **What exactly is the SOI panel frame?** It looks like the population of 990/990-EZ filers (the frame SOI samples from), not the weighted SOI sample. If it is the sample, every count metric needs weights. Can it be rebuilt from public NCCS files (CORE / efile)? Or is it only available internally? If only internally, live filer mode will be a CORE-based approximation, not an exact match.
-2. **Historical 990-N status.** The e-postcard files hold only each org's latest filing. Do monthly e-postcard archives exist on the NCCS S3 bucket, or a 990-N panel? If not, `990N` and `NONFILER` can be told apart only for recent years. For earlier years the grassroots universe would be a single category: "registered, not filing a 990/EZ".
-3. **Churches.** Should orgs not required to file (filing requirement `06`) count in grassroots density by default?
-4. **Geography vintage.** Use one CBSA delineation for all years (comparable over time), or the delineation in force each year?
-5. **Fiscal vs tax year.** Is `TAXYEAR` the right period for the filer panel? It mixes fiscal years that end in different months. For registered dynamics, use calendar years from the BMF snapshot month.
+These were open before Phases 4–5. All five are now settled:
+
+1. **What is the SOI panel frame?** It is the population of 990/990-EZ filers, not the weighted sample. It matches the public NCCS 990combined files almost exactly (Phase 4 validation), so no weights are needed and live builds reproduce it.
+2. **Historical 990-N status.** No 990-N panel exists, so 990-N status is inferred from the latest e-postcard and the BMF filing requirement code (Phase 5). `990N` versus `NONFILER` in early years is therefore approximate. The grassroots total (990N + NONFILER) is not affected.
+3. **Churches.** They are included by default, and `exclude_churches = TRUE` drops them.
+4. **Geography vintage.** One delineation for all years: the bundled 2023 county→CBSA crosswalk. Markets are comparable over time but do not follow historical CBSA boundaries.
+5. **Fiscal vs tax year.** The tax year is the year the fiscal period began (the SOI convention), so tax year *t* draws on CORE files *t* and *t*+1. Registered dynamics use the BMF vintages.
 
 ## 5. Risks
 
@@ -344,3 +348,25 @@ The optional Phase 5 item. `R/published.R`: `npc_load_metrics()` and `npc_metric
 - One wide table per universe × geography (× resource), as Parquet and gzipped CSV, with `tables.csv`, `manifest.csv` and `README.md`, attached to a GitHub release tagged `metrics-YYYY.MM`. Releases, not the repo, hold the data.
 - `npc_load_metrics()` caches under `npc_cache_dir()/published/<vintage>/`, reads Parquet with arrow or CSV without it, and returns wide or long output (long feeds `npc_dashboard()`).
 - Still open: a hosted dashboard on these tables; republishing on a schedule (for example after each NCCS BMF update).
+
+---
+
+## Phase 8: Next (proposed 2026-11-30)
+
+This phase takes what is left of the plan and adds what the paper (`paper/`, Section "Do the dimensions predict market dynamics?") needs. The items are roughly in priority order, and each can be done on its own.
+
+1. **Fundraising fields in live builds.** `FUNDRAISING_RATIO` and `FUNDRAISER_SHARE` are 100% `NA` in the published tables, because 990combined has no fundraising-fees field. The paper names fundraising spending as the next validity outcome.
+   - Find an NCCS source that has Form 990 Part IX fundraising expenses (for example the efile tables or the CORE PC files) and add it to `npc_get_orgs(source = "nccs")`.
+   - Failing that, have `npc_build_metrics()` leave the two metrics out of live builds and say why, instead of writing empty columns.
+2. **Attach market metrics to organizations.** Add `npc_attach_metrics(orgs, metrics, lag = 1)`, which joins each EIN-year to the metrics of its market (GEO × SUB) in year *t* − `lag`. This enables organization-level validity work (does the market predict an org's closure, growth or fiscal health?), which is the paper's main future-work item.
+3. **Small-org density for the registered universe.** This is the last unbuilt metric from §2.4: the count density of grassroots orgs (990N + NONFILER) per market, as a scale-free residual like `DENSITY_PCTL_N`.
+4. **Longer-horizon dynamics.** Add a `horizon` argument to `get_dynamics()` for entry, exit and survival over *k* years, which is less noisy than one-year rates in small markets.
+5. **Hosted dashboard.** Deploy `npc_dashboard()` on the published tables (shinyapps.io or Posit Connect), reading `npc_load_metrics()` at startup.
+6. **Republishing.** Add a scheduled GitHub Action (or a documented manual checklist) that rebuilds the tables after each NCCS BMF or CORE update, publishing `metrics-YYYY.MM` releases, and records the differences from the previous vintage in the release notes.
+
+**Housekeeping**
+
+- Close or update the 2022 GitHub issues #1, #5, #6 and #7. #5 (location of the competition dataset) is answered by the published tables.
+- Paper: remove the TODO that says the composition metrics are missing. `LARGE_SHARE`, `SMALL_SHARE` and `COMMERCIAL_SHARE` are in the tables, non-missing for about 75% of market rows.
+
+**Known data limits (documented, not to be fixed):** the NCCS BMF release gap distorts registered exits in 2017–2018, and the thinner 2010–2011 legacy CORE files are why the published dynamics start in 2013.
